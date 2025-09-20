@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}Quản lý Giá phòng{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<div class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold text-primary">
+            <i class="fa-solid fa-dollar-sign me-2"></i>Quản lý Giá phòng
+        </h2>
+        <button id="btnThemGiaPhong" class="btn btn-gradient-primary shadow-sm px-4"
+                data-url="{% url 'them_gia_phong_ajax' %}">
+            <i class="fas fa-plus-circle me-1"></i> Thêm giá phòng
+        </button>
+    </div>
+
+    <div class="table-responsive shadow rounded-3">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-primary text-center">
+                <tr>
+                    <th>Mã giá</th>
+                    <th>Loại phòng</th>
+                    <th>Giá (VNĐ)</th>
+                    <th>Từ ngày</th>
+                    <th>Đến ngày</th>
+                    <th class="text-center">Hành động</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for gp in gia_phongs %}
+                <tr>
+                    <td class="fw-semibold text-center">{{ gp.ma_gia }}</td>
+                    <td>{{ gp.ma_loai.ten_loai }}</td>
+                    <td class="text-end">{{ gp.gia|floatformat:0|intcomma }}</td>
+                    <td class="text-center">{{ gp.tu_ngay|date:"d/m/Y" }}</td>
+                    <td class="text-center">{{ gp.den_ngay|date:"d/m/Y" }}</td>
+                    <td class="text-center">
+                        <button class="btn btn-warning btn-sm btn-suaGiaPhong shadow-sm me-1"
+                                data-url="{% url 'sua_gia_phong_ajax' gp.pk %}">
+                            <i class="fas fa-edit"></i> Sửa
+                        </button>
+                        <button class="btn btn-danger btn-sm btn-xoaGiaPhong shadow-sm"
+                                data-url="{% url 'xoa_gia_phong_ajax' gp.pk %}">
+                            <i class="fas fa-trash-alt"></i> Xóa
+                        </button>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center text-muted py-4">Chưa có giá phòng nào</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal Thêm/Sửa -->
+<div class="modal fade" id="modalGiaPhong" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold text-primary" id="modalGiaPhongTitle"></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="modalGiaPhongBody">
+        <div class="text-center py-4"><div class="spinner-border"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Xóa -->
+<div class="modal fade" id="modalXoaGiaPhong" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title text-danger">Xóa giá phòng</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="modalXoaGiaPhongBody">
+        <div class="text-center py-4"><div class="spinner-border"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CSS đồng bộ -->
+<style>
+.btn-gradient-primary {
+    background: linear-gradient(135deg,#4e73df,#224abe);
+    color:#fff;border:none;
+}
+.btn-gradient-primary:hover { opacity:0.9; }
+.table-hover tbody tr:hover { background-color:#f1f7ff; }
+.table thead th { white-space: nowrap; }
+</style>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+$(document).on("click", "#btnThemGiaPhong", function() {
+    $.get($(this).data("url"), function(resp) {
+        $("#modalGiaPhongTitle").text("Thêm giá phòng");
+        $("#modalGiaPhongBody").html(resp.html_form);
+        $("#formGiaPhong").attr("action", $("#btnThemGiaPhong").data("url"));
+        $("#modalGiaPhong").modal("show");
+    });
+});
+
+$(document).on("click", ".btn-suaGiaPhong", function() {
+    let url = $(this).data("url");
+    $.get(url, function(resp) {
+        $("#modalGiaPhongTitle").text("Sửa giá phòng");
+        $("#modalGiaPhongBody").html(resp.html_form);
+        $("#formGiaPhong").attr("action", url);
+        $("#modalGiaPhong").modal("show");
+    });
+});
+
+$(document).on("submit", "#formGiaPhong", function(e) {
+    e.preventDefault();
+    let $form = $(this);
+    $.post($form.attr("action"), $form.serialize(), function(resp) {
+        if (resp.success) {
+            bootstrap.Modal.getInstance(document.getElementById("modalGiaPhong")).hide();
+            location.reload();
+        } else {
+            $("#modalGiaPhongBody").html(resp.html_form);
+        }
+    });
+});
+
+$(document).on("click", ".btn-xoaGiaPhong", function() {
+    let url = $(this).data("url");
+    $.get(url, function(resp) {
+        $("#modalXoaGiaPhongBody").html(resp.html_form);
+        $("#formXoaGiaPhong").attr("action", url);
+        $("#modalXoaGiaPhong").modal("show");
+    });
+});
+
+$(document).on("submit", "#formXoaGiaPhong", function(e) {
+    e.preventDefault();
+    let $form = $(this);
+    $.post($form.attr("action"), $form.serialize(), function(resp) {
+        if (resp.success) {
+            bootstrap.Modal.getInstance(document.getElementById("modalXoaGiaPhong")).hide();
+            location.reload();
+        } else {
+            $("#modalXoaGiaPhongBody").html(resp.html_form);
+        }
+    });
+});
+</script>
+{% endblock %}

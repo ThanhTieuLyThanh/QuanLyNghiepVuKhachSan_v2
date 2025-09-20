@@ -1,0 +1,8 @@
+<form id="formHuyPhong" method="post" action="{% url 'huy_datphong_ajax' dp.pk %}">
+  {% csrf_token %}
+  <p>Bạn có chắc muốn hủy đặt phòng <strong>{{ dp.ma_dat_phong }}</strong> không?</p>
+  <div class="text-end">
+    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Không</button>
+    <button type="submit" class="btn btn-danger">Hủy phòng</button>
+  </div>
+</form>

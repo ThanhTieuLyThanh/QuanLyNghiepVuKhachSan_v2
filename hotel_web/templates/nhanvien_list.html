@@ -1,0 +1,278 @@
+{% extends "base.html" %}
+{% block title %}Quản lý nhân viên{% endblock %}
+
+{% block content %}
+<link rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<div class="container mt-4">
+  <!-- Tiêu đề -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="text-primary mb-0">
+      <i class="fas fa-user-tie me-2"></i> Danh sách nhân viên
+    </h2>
+    <button id="btnThemNhanVien" class="btn btn-primary"
+            data-url="{% url 'them_nhanvien_ajax' %}">
+      <i class="fas fa-plus-circle me-1"></i> Thêm nhân viên
+    </button>
+  </div>
+
+  <!-- Tìm kiếm -->
+  <form method="get" class="row g-2 mb-4">
+    <div class="col-md-4">
+      <input type="text" name="search" class="form-control"
+             placeholder="Tìm theo tên, CMND, SĐT…" value="{{ search }}">
+    </div>
+    <div class="col-md-2">
+      <button type="submit" class="btn btn-success w-100">
+        <i class="fas fa-search me-1"></i> Tìm
+      </button>
+    </div>
+  </form>
+
+  <!-- Bảng dữ liệu -->
+  <div class="card shadow">
+    <div class="card-body p-0">
+      <table class="table table-hover mb-0 align-middle">
+        <thead class="table-primary">
+          <tr>
+            <th class="text-center">Mã NV</th>
+            <th>Họ tên</th>
+            <th class="text-center">Ngày sinh</th>
+            <th class="text-center">Giới tính</th>
+            <th class="text-center">SĐT</th>
+            <th class="text-center">CMND</th>
+            <th class="text-center">Email</th>
+            <th>Địa chỉ</th>
+            <th class="text-center">Hành động</th>
+            <th class="text-center">Tài khoản</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for nv in nhanviens %}
+          <tr>
+            <td class="text-center">{{ nv.manv }}</td>
+            <td>{{ nv.ho_ten }}</td>
+            <td class="text-center">{{ nv.ngay_sinh|date:"d/m/Y" }}</td>
+            <td class="text-center">
+              {% if nv.gioi_tinh == "Nam" %}
+                <i class="fa-solid fa-person text-primary"></i> Nam
+              {% elif nv.gioi_tinh == "Nữ" %}
+                <i class="fa-solid fa-person-dress text-danger"></i> Nữ
+              {% else %}
+                <i class="fa-solid fa-user text-secondary"></i> {{ nv.gioi_tinh }}
+              {% endif %}
+            </td>
+            <td class="text-center">{{ nv.so_dien_thoai }}</td>
+            <td class="text-center">{{ nv.cmnd|default_if_none:"" }}</td>
+            <td class="text-center">{{ nv.email }}</td>
+            <td>{{ nv.dia_chi }}</td>
+
+            <!-- Hành động -->
+            <td class="text-center">
+              <button class="btn btn-warning btn-sm mb-1 btn-suanv"
+                      data-url="{% url 'sua_nhanvien_ajax' nv.manv %}">
+                <i class="fas fa-edit me-1"></i>Sửa
+              </button>
+              <button class="btn btn-danger btn-sm btn-xoanv"
+                      data-url="{% url 'xoa_nhanvien_ajax' nv.manv %}">
+                <i class="fas fa-trash-alt me-1"></i>Xóa
+              </button>
+            </td>
+
+            <!-- Tài khoản -->
+            <td class="text-center">
+              <button class="btn btn-info btn-sm mb-1 btn-resetpw"
+                      data-url="{% url 'dat_lai_mat_khau' nv.manv %}">
+                <i class="fa-solid fa-key me-1"></i>Đặt lại
+              </button>
+              <button class="btn btn-secondary btn-sm btn-doitk"
+                      data-url="{% url 'doi_ten_taikhoan' nv.manv %}">
+                <i class="fa-solid fa-user-pen me-1"></i>Đổi TK
+              </button>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="10" class="text-center text-muted py-3">
+              <i class="fas fa-info-circle"></i> Chưa có nhân viên nào
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Xóa nhân viên -->
+<div class="modal fade" id="modalXoaNhanVien" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Xóa nhân viên</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="modalXoaNVBody">
+        <div class="text-center py-4">
+          <div class="spinner-border"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Modal Thêm/Sửa nhân viên -->
+<div class="modal fade" id="modalNhanVien" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="modalNhanVienTitle"></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="modalNhanVienBody">
+        <div class="text-center py-4">
+          <div class="spinner-border"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Modal Tài khoản -->
+<div class="modal fade" id="modalTaiKhoan" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-md">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="modalTaiKhoanTitle"></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="modalTaiKhoanBody">
+        <div class="text-center py-4">
+          <div class="spinner-border"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+.card { border-radius: 12px; overflow: hidden; }
+.table-hover tbody tr:hover { background:#f6faff; transition:.2s; }
+.btn-sm { padding: .25rem .5rem; font-size: .875rem; }
+</style>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+// Khi bấm Xóa nhân viên → load form xác nhận
+$(document).on("click", ".btn-xoanv", function() {
+    let url = $(this).data("url");
+    $.get(url, function(resp) {
+        $("#modalXoaNVBody").html(resp.html_form);
+        $("#modalXoaNhanVien").modal("show");
+    });
+});
+
+// Submit form Xóa nhân viên
+$(document).on("submit", "#formXoaNhanVien", function(e) {
+    e.preventDefault();
+    let $form = $(this);
+    $.ajax({
+        url: $form.attr("action"),
+        method: "POST",
+        data: $form.serialize(),
+        dataType: "json",
+        success: function(resp) {
+            if (resp.success) {
+                $("#modalXoaNhanVien").modal("hide");
+                location.reload();
+            } else {
+                $("#modalXoaNVBody").html(resp.html_form);
+            }
+        }
+    });
+});
+
+// Mở form Thêm
+$(document).on("click", "#btnThemNhanVien", function() {
+    let url = $(this).data("url");
+    $.get(url, function(resp) {
+        $("#modalNhanVienTitle").text("Thêm nhân viên");
+        $("#modalNhanVienBody").html(resp.html_form);
+        $("#formNhanVien").attr("action", url);
+        $("#modalNhanVien").modal("show");
+    });
+});
+
+// Mở form Sửa
+$(document).on("click", ".btn-suanv", function() {
+    let url = $(this).data("url");
+    $.get(url, function(resp) {
+        $("#modalNhanVienTitle").text("Sửa nhân viên");
+        $("#modalNhanVienBody").html(resp.html_form);
+        $("#formNhanVien").attr("action", url);
+        $("#modalNhanVien").modal("show");
+    });
+});
+
+// Submit form Thêm/Sửa
+$(document).on("submit", "#formNhanVien", function(e) {
+    e.preventDefault();
+    let $form = $(this);
+    $.ajax({
+        url: $form.attr("action"),
+        method: "POST",
+        data: $form.serialize(),
+        dataType: "json",
+        success: function(resp) {
+            if (resp.success) {
+                $("#modalNhanVien").modal("hide");
+                location.reload();
+            } else {
+                $("#modalNhanVienBody").html(resp.html_form);
+            }
+        }
+    });
+});
+
+// Mở form Đặt lại mật khẩu
+$(document).on("click", ".btn-resetpw", function() {
+    let url = $(this).data("url");
+    $.get(url, function(resp) {
+        $("#modalTaiKhoanTitle").text("Đặt lại mật khẩu");
+        $("#modalTaiKhoanBody").html(resp.html_form);
+        $("#formTaiKhoan").attr("action", url);
+        $("#modalTaiKhoan").modal("show");
+    });
+});
+
+// Mở form Đổi tên tài khoản
+$(document).on("click", ".btn-doitk", function() {
+    let url = $(this).data("url");
+    $.get(url, function(resp) {
+        $("#modalTaiKhoanTitle").text("Đổi tên tài khoản");
+        $("#modalTaiKhoanBody").html(resp.html_form);
+        $("#formTaiKhoan").attr("action", url);
+        $("#modalTaiKhoan").modal("show");
+    });
+});
+
+// Submit form tài khoản
+$(document).on("submit", "#formTaiKhoan", function(e) {
+    e.preventDefault();
+    let $form = $(this);
+    $.ajax({
+        url: $form.attr("action"),
+        method: "POST",
+        data: $form.serialize(),
+        dataType: "json",
+        success: function(resp) {
+            if (resp.success) {
+                $("#modalTaiKhoan").modal("hide");
+                location.reload();
+            } else {
+                $("#modalTaiKhoanBody").html(resp.html_form);
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

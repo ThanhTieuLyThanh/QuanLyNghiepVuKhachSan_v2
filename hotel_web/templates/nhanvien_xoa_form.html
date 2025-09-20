@@ -1,0 +1,8 @@
+<form method="post" id="formXoaNhanVien" action="{% url 'xoa_nhanvien_ajax' nv.manv %}">
+  {% csrf_token %}
+  <p>Bạn có chắc chắn muốn xóa <strong>{{ nv.ho_ten }}</strong>?</p>
+  <div class="d-flex justify-content-end">
+    <button type="submit" class="btn btn-danger me-2">Xóa</button>
+    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+  </div>
+</form>

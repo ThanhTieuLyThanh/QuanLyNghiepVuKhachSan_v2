@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Thống kê đơn đặt phòng{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2 class="text-center mb-4 text-primary fw-bold">
+        <i class="fas fa-receipt me-2"></i>Thống kê đơn đặt phòng
+    </h2>
+
+    <div class="card shadow-sm p-4 rounded-4">
+        <canvas id="chartDonDat" style="max-height: 400px;"></canvas>
+    </div>
+</div>
+
+<style>
+.card {
+    background-color: #fff;
+    border: none;
+}
+h2 {
+    font-size: 1.8rem;
+}
+canvas {
+    margin-top: 20px;
+}
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+const ctx = document.getElementById('chartDonDat').getContext('2d');
+new Chart(ctx, {
+    type: 'bar',
+    data: {
+        labels: {{ labels|safe }},
+        datasets: {{ datasets|safe }}
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                position: 'top',
+                labels: {
+                    font: { size: 13, weight: '500' }
+                }
+            },
+            tooltip: {
+                callbacks: {
+                    label: function(context) {
+                        return context.raw.toLocaleString('vi-VN');
+                    }
+                }
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: true,
+                ticks: {
+                    font: { size: 13, weight: '500' },
+                    callback: function(value) { return value.toLocaleString('vi-VN'); }
+                },
+                grid: { color: '#e9ecef' }
+            },
+            x: {
+                ticks: {
+                    font: { size: 13, weight: '500' }
+                },
+                grid: { display: false }
+            }
+        }
+    }
+});
+</script>
+{% endblock %}

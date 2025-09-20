@@ -1,0 +1,14 @@
+<h5 class="mb-3 text-danger">Xóa giá phòng</h5>
+<p>
+    Bạn có chắc chắn muốn xóa giá phòng của loại:
+    <strong>{{ gia_phong.ma_loai.ten_loai }}</strong>
+    từ {{ gia_phong.tu_ngay|date:"d/m/Y" }} đến {{ gia_phong.den_ngay|date:"d/m/Y" }} không?
+</p>
+
+<form method="post" id="formXoaGiaPhong">
+    {% csrf_token %}
+    <div class="d-flex justify-content-end mt-3">
+        <button type="submit" class="btn btn-danger me-2">Xóa</button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+    </div>
+</form>

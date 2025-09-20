@@ -1,0 +1,164 @@
+<!--<!DOCTYPE html>-->
+<!--<html>-->
+<!--<head>-->
+<!--    <title>Quản lý đặt phòng</title>-->
+<!--    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">-->
+<!--</head>-->
+<!--<body>-->
+<!--{% block content %}-->
+<!--<h2>Trả phòng & Thanh toán</h2>-->
+
+<!--<div class="card p-3 mb-3">-->
+<!--  <p><b>Mã ĐP:</b> {{ datphong.ma_dat_phong }}</p>-->
+<!--  <p><b>Khách:</b> {{ datphong.ma_kh.ho_ten }} - {{ datphong.ma_kh.so_dien_thoai }}</p>-->
+<!--  <p><b>Thời gian:</b> {{ datphong.ngay_den|date:"d/m/Y" }} → {{ datphong.ngay_di|date:"d/m/Y" }}</p>-->
+<!--  <p><b>Trạng thái:</b> {{ datphong.trang_thai }}</p>-->
+<!--</div>-->
+
+<!--<form method="post" id="formTraPhong" action="{% url 'tra_phong' datphong.pk %}">-->
+<!--  {% csrf_token %}-->
+
+<!--  <h3>Dịch vụ sử dụng</h3>-->
+<!--  <table id="dich-vu-table" class="table table-bordered align-middle">-->
+<!--    <thead class="table-light">-->
+<!--      <tr>-->
+<!--        <th>Dịch vụ</th>-->
+<!--        <th>Đơn giá</th>-->
+<!--        <th style="width:140px">Số lượng</th>-->
+<!--        <th>Thành tiền</th>-->
+<!--      </tr>-->
+<!--    </thead>-->
+<!--    <tbody>-->
+<!--      {% for dv in dich_vus %}-->
+<!--      <tr>-->
+<!--        <td>{{ dv.ten }}</td>-->
+<!--        <td class="don-gia" data-value="{{ dv.don_gia }}">{{ dv.don_gia|floatformat:0 }}</td>-->
+<!--        <td>-->
+<!--          <input type="number" min="0" step="1"-->
+<!--                 name="dv_{{ dv.id }}"-->
+<!--                 value="{{ dv.so_luong }}"-->
+<!--                 class="form-control text-center qty-input">-->
+<!--        </td>-->
+<!--        <td class="thanh-tien">{{ dv.thanh_tien|floatformat:0 }}</td>-->
+<!--      </tr>-->
+<!--      {% endfor %}-->
+<!--    </tbody>-->
+<!--  </table>-->
+
+<!--  <hr>-->
+
+<!--  &lt;!&ndash; Bảng tổng kết &ndash;&gt;-->
+<!--  <h3>Tổng kết</h3>-->
+<!--  <table class="table table-striped">-->
+<!--    <tr>-->
+<!--      <th>Tiền phòng</th>-->
+<!--      <td id="tien-phong">{{ tien_phong|floatformat:0 }}</td>-->
+<!--    </tr>-->
+<!--    <tr>-->
+<!--      <th>Tiền dịch vụ</th>-->
+<!--      <td id="tien-dich-vu">{{ tien_dichvu|floatformat:0 }}</td>-->
+<!--    </tr>-->
+<!--    <tr>-->
+<!--      <th>Tiền phạt</th>-->
+<!--      <td id="tien-phat">{{ tien_phat|floatformat:0 }}</td>-->
+<!--    </tr>-->
+<!--    <tr class="table-info">-->
+<!--      <th><b>Tổng cộng</b></th>-->
+<!--      <td><b id="tong-tien">{{ tong_tien|floatformat:0 }}</b></td>-->
+<!--    </tr>-->
+<!--  </table>-->
+
+<!--  <div class="mb-4">-->
+<!--    <label for="ngay_tra" class="form-label"><b>Thời gian trả phòng:</b></label>-->
+<!--    <input type="datetime-local" name="ngay_tra" id="ngay_tra"-->
+<!--       class="form-control"-->
+<!--       value="{{ ngay_hien_tai|date:'Y-m-d\\TH:i' }}">-->
+<!--  </div>-->
+
+<!--  <div class="mb-4">-->
+<!--    <label for="payment_method" class="form-label"><b>Phương thức thanh toán:</b></label>-->
+<!--    <select name="hinh_thuc" id="payment_method" class="form-select" required>-->
+<!--      <option value="" disabled selected>&#45;&#45; Chọn phương thức &#45;&#45;</option>-->
+<!--      <option value="cash">💵 Tiền mặt</option>-->
+<!--      <option value="bank">🏦 Chuyển khoản</option>-->
+<!--      <option value="card">💳 Thẻ tín dụng/Ghi nợ</option>-->
+<!--      <option value="momo">📱 Ví MoMo / QR</option>-->
+<!--    </select>-->
+<!--  </div>-->
+
+<!--  <div class="text-end mt-3">-->
+<!--    <button class="btn btn-success px-4" name="action" value="pay" type="submit">Thanh toán</button>-->
+<!--  </div>-->
+<!--</form>-->
+
+<!--<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>-->
+<!--<script>-->
+<!--$(document).ready(function () {-->
+<!--    function capNhatTongTien() {-->
+<!--        let tienDV = 0;-->
+<!--        $("#dich-vu-table tbody tr").each(function () {-->
+<!--            let donGia = parseFloat($(this).find(".don-gia").data("value"));-->
+<!--            let qty = parseInt($(this).find(".qty-input").val()) || 0;-->
+<!--            let thanhTien = donGia * qty;-->
+<!--            $(this).find(".thanh-tien").text(thanhTien.toLocaleString());-->
+<!--            tienDV += thanhTien;-->
+<!--        });-->
+
+<!--        let tienPhong = parseFloat($("#tien-phong").text().replace(/,/g, "")) || 0;-->
+<!--        let tienPhat  = parseFloat($("#tien-phat").text().replace(/,/g, "")) || 0;-->
+<!--        let tong = tienPhong + tienDV + tienPhat;-->
+
+<!--        $("#tien-dich-vu").text(tienDV.toLocaleString());-->
+<!--        $("#tong-tien").text(tong.toLocaleString());-->
+<!--    }-->
+
+<!--    $(".qty-input").on("input", capNhatTongTien);-->
+
+<!--    const tinhPhatUrl = "{% url 'tinh_tien_phat' datphong.pk %}";-->
+<!--    $("#ngay_tra").on("change", function () {-->
+<!--        const ngayTra = $(this).val();-->
+<!--        if (!ngayTra) return;-->
+
+<!--        fetch(`${tinhPhatUrl}?ngay_tra=${ngayTra}`)-->
+<!--            .then((res) => res.json())-->
+<!--            .then((data) => {-->
+<!--                if (data.tien_phat !== undefined) {-->
+<!--                    $("#tien-phong").text(data.tien_phong);-->
+<!--                    $("#tien-phat").text(data.tien_phat);-->
+<!--                    $("#tong-tien").text(data.tong_tien);-->
+<!--                }-->
+<!--            })-->
+<!--            .catch((err) => console.error("Lỗi AJAX:", err));-->
+<!--    });-->
+<!--});-->
+<!--// $(document).ready(function () {-->
+<!--//     $("#formTraPhong").on("submit", function (e) {-->
+<!--//         e.preventDefault();-->
+<!--//         let form = $(this);-->
+<!--//-->
+<!--//         $.ajax({-->
+<!--//             type: "POST",-->
+<!--//             url: form.attr("action"),-->
+<!--//             data: form.serialize(),-->
+<!--//             headers: {"X-Requested-With": "XMLHttpRequest"},-->
+<!--//             success: function (resp) {-->
+<!--//                 if (resp.success) {-->
+<!--//                     alert("Thanh toán thành công!");-->
+<!--//                     // đóng modal (nếu bạn dùng bootstrap modal)-->
+<!--//                     $("#modalTraPhong").modal("hide");-->
+<!--//                     // reload danh sách-->
+<!--//                     // window.location.href = "{% url 'danh_sach_datphong' %}";-->
+<!--//                     location.reload();-->
+<!--//                 }-->
+<!--//             },-->
+<!--//             error: function () {-->
+<!--//                 alert("Có lỗi khi thanh toán!");-->
+<!--//             }-->
+<!--//         });-->
+<!--//     });-->
+<!--// });-->
+<!--</script>-->
+
+<!--{% endblock %}-->
+<!--</body>-->
+<!--</html>-->

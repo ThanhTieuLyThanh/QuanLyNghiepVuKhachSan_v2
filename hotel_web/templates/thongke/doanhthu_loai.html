@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Thống kê doanh thu loại{% endblock %}
+{% block content %}
+<div class="card shadow p-4">
+    <canvas id="chartDoanhThuLoai"></canvas>
+</div>
+<script>
+const ctx2 = document.getElementById('chartDoanhThuLoai').getContext('2d');
+new Chart(ctx2, {
+    type: 'pie',
+    data: {
+        labels: {{ labels|safe }},
+        datasets: [{
+            data: {{ data|safe }},
+            backgroundColor: ['#36A2EB','#FF6384','#FFCE56','#4BC0C0']
+        }]
+    },
+    options: { responsive: true }
+});
+</script>
+{% endblock %}

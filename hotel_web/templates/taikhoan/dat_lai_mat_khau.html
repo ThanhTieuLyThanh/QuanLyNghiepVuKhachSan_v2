@@ -1,0 +1,17 @@
+<form method="post" id="formTaiKhoan">
+  {% csrf_token %}
+  <div class="mb-3">
+    <label class="form-label">Nhân viên</label>
+    <input type="text" class="form-control" value="{{ user.ma_nv.ho_ten }}" readonly>
+  </div>
+  <div class="mb-3">
+    <label for="mat_khau_moi" class="form-label">Mật khẩu mới</label>
+    <input type="password" name="mat_khau_moi" id="mat_khau_moi" class="form-control">
+    {% if error %}
+      <div class="text-danger small mt-1">{{ error }}</div>
+    {% endif %}
+  </div>
+  <button type="submit" class="btn btn-primary">
+    <i class="fa-solid fa-key"></i> Xác nhận
+  </button>
+</form>

@@ -1,0 +1,215 @@
+<form id="formDatPhong" method="post" action="{% url 'tao_datphong_ajax' %}">
+  {% csrf_token %}
+
+  <!-- Mã khách hàng -->
+  <div class="row mb-3 align-items-center">
+    <label for="id_ma_kh" class="col-sm-4 col-form-label fw-semibold">Mã khách hàng</label>
+
+    <!-- Input rộng hơn -->
+    <div class="col-sm-6">
+      {{ form.ma_kh }}
+    </div>
+
+    <!-- Nút gọn, không chiếm full width -->
+    <div class="col-sm-2 d-flex justify-content-end">
+      <a href="{% url 'them_khachhang' %}" target="_blank"
+         class="btn btn-sm btn-primary">
+         Thêm khách hàng mới
+      </a>
+    </div>
+  </div>
+
+
+  <!-- Ngày đến -->
+  <div class="row mb-3">
+    <label for="id_ngay_den" class="col-sm-4 col-form-label fw-semibold">Ngày đến</label>
+    <div class="col-sm-8">
+      {{ form.ngay_den }}
+    </div>
+  </div>
+
+  <!-- Ngày đi -->
+  <div class="row mb-3">
+    <label for="id_ngay_di" class="col-sm-4 col-form-label fw-semibold">Ngày đi</label>
+    <div class="col-sm-8">
+      {{ form.ngay_di }}
+    </div>
+  </div>
+
+  <!-- Loại phòng -->
+  <div class="row mb-3">
+    <label for="id_loai_phong" class="col-sm-4 col-form-label fw-semibold">Loại phòng</label>
+    <div class="col-sm-8">
+      {{ form.loai_phong }}
+    </div>
+  </div>
+
+  <!-- Phòng cụ thể -->
+  <div class="row mb-3">
+    <label for="id_phong" class="col-sm-4 col-form-label fw-semibold">Phòng</label>
+    <div class="col-sm-8">
+      <select name="phong" id="id_phong" class="form-select" disabled>
+        <option value="">-- Chọn phòng --</option>
+      </select>
+    </div>
+  </div>
+
+  <button type="submit" class="btn btn-primary w-100 py-2">
+    <i class="fas fa-bed"></i> Đặt phòng
+  </button>
+</form>
+
+<!-- Font Awesome -->
+<link rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+#formDatPhong {
+    max-width: 600px;
+    margin: 30px auto;
+    padding: 25px 20px;
+    background: #fff;
+    border: 1px solid #e1e1e1;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+}
+#formDatPhong input,
+#formDatPhong select {
+    border-radius: 8px;
+}
+#formDatPhong input:focus,
+#formDatPhong select:focus {
+    border-color: #0d6efd;
+    box-shadow: 0 0 0 .2rem rgba(13,110,253,.25);
+}
+#formDatPhong .btn-sm {
+    padding-top: .47rem;
+    padding-bottom: .47rem;
+}
+
+</style>
+
+<script>
+$(document).ready(function() {
+    $('#id_ngay_den, #id_ngay_di').attr('placeholder','dd/mm/yyyy');
+    function layDanhSachPhong() {
+        let loai_id = $('#id_loai_phong').val();
+        let ngay_den = $('#id_ngay_den').val();
+        let ngay_di = $('#id_ngay_di').val();
+
+        if (loai_id && ngay_den && ngay_di) {
+            $.ajax({
+                url: "{% url 'get_phong_theo_loai' %}",
+                data: {
+                    'loai_id': loai_id,
+                    'ngay_den': ngay_den,
+                    'ngay_di': ngay_di
+                },
+                success: function(data) {
+                    let $select = $('#id_phong');
+                    $select.empty();
+                    $select.append('<option value="">-- Chọn phòng --</option>');
+                    data.forEach(function(p) {
+                        $select.append('<option value="' + p.id + '">' + p.ten + '</option>');
+                    });
+                    $select.prop('disabled', false);
+                }
+            });
+        } else {
+            $('#id_phong').empty().append('<option value="">-- Chọn phòng --</option>').prop('disabled', true);
+        }
+    }
+
+    $('#id_loai_phong, #id_ngay_den, #id_ngay_di').change(layDanhSachPhong);
+
+    fetch(`/tra-phong/${dp_id}/`, {
+    method: 'POST',
+    body: formData,
+})
+.then(res => res.json())
+.then(data => {
+    if(data.redirect_url){
+        window.location.href = data.redirect_url;  // chuyển tới MoMo
+    } else if(data.success){
+        location.reload();
+    }
+});
+
+});
+</script>
+
+
+<!-- Font Awesome -->
+<link rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+#formDatPhong {
+    max-width: 600px;
+    margin: 30px auto;
+    padding: 25px 20px;
+    background: #ffffff;
+    border: 1px solid #e1e1e1;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+}
+#formDatPhong input,
+#formDatPhong select {
+    border-radius: 8px;
+}
+#formDatPhong input:focus,
+#formDatPhong select:focus {
+    border-color: #0d6efd;
+    box-shadow: 0 0 0 .2rem rgba(13,110,253,.25);
+}
+
+</style>
+
+<script>
+$(document).ready(function() {
+    $('#id_ngay_den, #id_ngay_di').attr('placeholder','dd/mm/yyyy');
+    function layDanhSachPhong() {
+        let loai_id = $('#id_loai_phong').val();
+        let ngay_den = $('#id_ngay_den').val();
+        let ngay_di = $('#id_ngay_di').val();
+
+        if (loai_id && ngay_den && ngay_di) {
+            $.ajax({
+                url: "{% url 'get_phong_theo_loai' %}",
+                data: {
+                    'loai_id': loai_id,
+                    'ngay_den': ngay_den,
+                    'ngay_di': ngay_di
+                },
+                success: function(data) {
+                    let $select = $('#id_phong');
+                    $select.empty();
+                    $select.append('<option value="">-- Chọn phòng --</option>');
+                    data.forEach(function(p) {
+                        $select.append('<option value="' + p.id + '">' + p.ten + '</option>');
+                    });
+                    $select.prop('disabled', false);
+                }
+            });
+        } else {
+            $('#id_phong').empty().append('<option value="">-- Chọn phòng --</option>').prop('disabled', true);
+        }
+    }
+
+    $('#id_loai_phong, #id_ngay_den, #id_ngay_di').change(layDanhSachPhong);
+
+    fetch(`/tra-phong/${dp_id}/`, {
+    method: 'POST',
+    body: formData,
+})
+.then(res => res.json())
+.then(data => {
+    if(data.redirect_url){
+        window.location.href = data.redirect_url;  // chuyển tới MoMo
+    } else if(data.success){
+        location.reload();
+    }
+});
+
+});
+</script>

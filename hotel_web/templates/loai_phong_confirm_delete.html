@@ -1,0 +1,13 @@
+<h5 class="mb-3 text-danger">Xóa Loại phòng</h5>
+<p>
+    Bạn có chắc chắn muốn xóa loại phòng
+    <strong>{{ loai_phong.ten_loai }}</strong> không?
+</p>
+
+<form method="post" id="formXoaLoaiPhong">
+    {% csrf_token %}
+    <div class="d-flex justify-content-end mt-3">
+        <button type="submit" class="btn btn-danger me-2">Xóa</button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+    </div>
+</form>

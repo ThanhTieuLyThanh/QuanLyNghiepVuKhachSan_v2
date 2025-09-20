@@ -1,0 +1,206 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}Quản lý phòng{% endblock %}
+
+{% block content %}
+<link rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<div class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold text-primary">
+            <i class="fas fa-door-open me-2"></i>Danh sách phòng
+        </h2>
+        <button id="btnThemPhong"
+                class="btn btn-gradient-primary shadow-sm px-4"
+                data-url="{% url 'them_phong_ajax' %}">
+            <i class="fas fa-plus-circle me-1"></i> Thêm phòng
+        </button>
+    </div>
+
+    <!-- Form tìm kiếm -->
+    <div class="row g-2 mb-4">
+        <div class="col-md-4">
+            <form method="get" class="d-flex">
+                <input type="text" name="q" value="{{ request.GET.q }}"
+                       class="form-control me-2"
+                       placeholder="Tìm kiếm phòng">
+                <button type="submit"
+                        class="btn btn-primary d-flex align-items-center gap-1">
+                    <i class="fas fa-search"></i>
+                    <span>Tìm</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Bảng danh sách -->
+    <div class="table-responsive shadow rounded-3">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-primary text-center">
+                <tr>
+                    <th>Mã phòng</th>
+                    <th>Tên phòng</th>
+                    <th>Loại phòng</th>
+                    <th>Tình trạng</th>
+                    <th>Mô tả</th>
+                    <th class="text-center">Hành động</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in phong_list %}
+                <tr>
+                    <td class="text-center fw-semibold">{{ p.ma_phong }}</td>
+                    <td class="text-center">{{ p.ten_phong }}</td>
+                    <td class="text-center">{{ p.ma_loai.ten_loai }}</td>
+                    <td class="text-center">{{ p.tinh_trang }}</td>
+                    <td>{{ p.mo_ta }}</td>
+                    <td class="text-center">
+                        <button class="btn btn-warning btn-sm shadow-sm me-1 btn-suaPhong"
+                                data-url="{% url 'sua_phong_ajax' p.ma_phong %}">
+                            <i class="fas fa-edit"></i> Sửa
+                        </button>
+                        <button class="btn btn-danger btn-sm shadow-sm btn-xoaPhong"
+                                data-url="{% url 'xoa_phong_ajax' p.ma_phong %}">
+                            <i class="fas fa-trash-alt"></i> Xóa
+                        </button>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center text-muted py-4">
+                        <i class="fas fa-info-circle"></i> Chưa có phòng nào
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal Thêm/Sửa -->
+<div class="modal fade" id="modalPhong" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold text-primary" id="modalPhongTitle"></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="modalPhongBody">
+        <div class="text-center py-4"><div class="spinner-border"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Xóa -->
+<div class="modal fade" id="modalXoaPhong" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title text-danger">Xóa phòng</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="modalXoaPhongBody">
+        <div class="text-center py-4"><div class="spinner-border"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CSS đồng bộ -->
+<style>
+.btn-gradient-primary {
+    background: linear-gradient(135deg,#4e73df,#224abe);
+    color:#fff;border:none;
+}
+.btn-gradient-primary:hover { opacity:0.9; }
+.table-hover tbody tr:hover { background-color:#f1f7ff; }
+.table thead th { white-space: nowrap; }
+input.form-control:focus {
+    border-color:#0d6efd;
+    box-shadow:0 0 0 .2rem rgba(13,110,253,.25);
+}
+</style>
+
+<!-- JS (chuẩn giống trang Giá phòng) -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+$(document).ready(function() {
+
+    // ==== THÊM PHÒNG ====
+    $(document).on("click", "#btnThemPhong", function() {
+        $.get($(this).data("url"), function(resp) {
+            $("#modalPhongTitle").text("Thêm phòng");
+            $("#modalPhongBody").html(resp.html_form);
+            $("#formPhong").attr("action", $("#btnThemPhong").data("url"));
+
+            // Bootstrap 5 modal
+            const modalEl = document.getElementById("modalPhong");
+            const modal = new bootstrap.Modal(modalEl);
+            modal.show();
+        });
+    });
+
+    // ==== SỬA PHÒNG ====
+    $(document).on("click", ".btn-suaPhong", function() {
+        let url = $(this).data("url");
+        $.get(url, function(resp) {
+            $("#modalPhongTitle").text("Sửa phòng");
+            $("#modalPhongBody").html(resp.html_form);
+            $("#formPhong").attr("action", url);
+
+            const modalEl = document.getElementById("modalPhong");
+            const modal = new bootstrap.Modal(modalEl);
+            modal.show();
+        });
+    });
+
+    // ==== SUBMIT THÊM/SỬA ====
+    $(document).on("submit", "#formPhong", function(e) {
+        e.preventDefault();
+        let $form = $(this);
+        $.post($form.attr("action"), $form.serialize(), function(resp) {
+            if (resp.success) {
+                const modalEl = document.getElementById("modalPhong");
+                bootstrap.Modal.getInstance(modalEl).hide();
+                location.reload();
+            } else {
+                $("#modalPhongBody").html(resp.html_form);
+            }
+        });
+    });
+
+    // ==== XÓA PHÒNG ====
+    $(document).on("click", ".btn-xoaPhong", function() {
+        let url = $(this).data("url");
+        $.get(url, function(resp) {
+            $("#modalXoaPhongBody").html(resp.html_form);
+            $("#formXoaPhong").attr("action", url);
+
+            const modalEl = document.getElementById("modalXoaPhong");
+            const modal = new bootstrap.Modal(modalEl);
+            modal.show();
+        });
+    });
+
+    // ==== SUBMIT XÓA ====
+    $(document).on("submit", "#formXoaPhong", function(e) {
+        e.preventDefault();
+        let $form = $(this);
+        $.post($form.attr("action"), $form.serialize(), function(resp) {
+            if (resp.success) {
+                const modalEl = document.getElementById("modalXoaPhong");
+                bootstrap.Modal.getInstance(modalEl).hide();
+                location.reload();
+            } else {
+                $("#modalXoaPhongBody").html(resp.html_form);
+            }
+        });
+    });
+
+});
+</script>
+
+{% endblock %}

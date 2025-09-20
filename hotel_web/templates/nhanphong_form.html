@@ -1,0 +1,47 @@
+{% if error %}
+<div class="alert alert-warning">{{ error }}</div>
+{% endif %}
+
+<h5>Nhận phòng: {{ datphong.ma_dat_phong }}</h5>
+<p>Khách hàng: {{ datphong.ma_kh.ho_ten }}</p>
+
+<form id="formNhanPhong" method="post" action="{% url 'nhan_phong_ajax' datphong.ma_dat_phong %}">
+    {% csrf_token %}
+
+    <div class="mb-3">
+        <label>Số lượng khách phụ thuộc:</label>
+        <select id="so_luong" name="so_luong" class="form-select mb-2">
+            {% for i in so_luong_options %}
+                <option value="{{ i }}">{{ i }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div id="khpt_container">
+        {% for i in khpt_indices %}
+        <div class="card mb-2 p-2 khpt_row" style="display:none;">
+            <label>Họ tên:</label>
+            <input type="text" name="ho_ten_{{ i }}" class="form-control mb-1">
+            <label>CMND:</label>
+            <input type="text" name="cmnd_{{ i }}" class="form-control">
+        </div>
+        {% endfor %}
+    </div>
+
+    <button type="submit" class="btn btn-success mt-2">Xác nhận nhận phòng</button>
+</form>
+
+<script>
+    const selectSoLuong = document.getElementById('so_luong');
+    const khptRows = document.querySelectorAll('.khpt_row');
+
+    function hienThiKhung() {
+        const n = parseInt(selectSoLuong.value);
+        khptRows.forEach((row, idx) => {
+            row.style.display = idx < n ? 'block' : 'none';
+        });
+    }
+
+    selectSoLuong.addEventListener('change', hienThiKhung);
+    hienThiKhung();
+</script>

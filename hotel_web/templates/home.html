@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2 class="mb-4 text-center">Dashboard quản lý khách sạn</h2>
+
+    <div class="row">
+        <!-- Tổng số phòng -->
+        <div class="col-md-3 mb-3">
+            <a href="{% url 'danh_sach_phong' %}" class="text-decoration-none">
+                <div class="card text-white bg-primary shadow h-100 dashboard-card">
+                    <div class="card-body text-center">
+                        <i class="fas fa-bed fa-3x mb-2"></i>
+                        <h5 class="card-title">Tổng phòng</h5>
+                        <h3>{{ tong_phong }}</h3>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <!-- Tổng khách hàng -->
+        <div class="col-md-3 mb-3">
+            <a href="{% url 'danh_sach_khachhang' %}" class="text-decoration-none">
+                <div class="card text-white bg-success shadow h-100 dashboard-card">
+                    <div class="card-body text-center">
+                        <i class="fas fa-users fa-3x mb-2"></i>
+                        <h5 class="card-title">Khách hàng</h5>
+                        <h3>{{ tong_khach }}</h3>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <!-- Tổng đơn đặt phòng -->
+        <div class="col-md-3 mb-3">
+            <a href="{% url 'danh_sach_datphong' %}" class="text-decoration-none">
+                <div class="card text-white bg-warning shadow h-100 dashboard-card">
+                    <div class="card-body text-center">
+                        <i class="fas fa-calendar-check fa-3x mb-2"></i>
+                        <h5 class="card-title">Đặt phòng</h5>
+                        <h3>{{ tong_datphong }}</h3>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <!-- Tổng doanh thu -->
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-danger shadow h-100 dashboard-card">
+                <div class="card-body text-center">
+                    <i class="fas fa-coins fa-3x mb-2"></i>
+                    <h5 class="card-title">Doanh thu</h5>
+                    <h3>{{ tong_doanhthu|intcomma }} ₫</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Đơn đặt phòng gần đây -->
+    <div class="mt-5">
+        <h4><i class="fas fa-clock"></i> Đơn đặt phòng gần đây</h4>
+        <table class="table table-bordered table-striped">
+            <thead class="table-pastel-blue">
+                <tr>
+                    <th>Mã đơn</th>
+                    <th>Khách hàng</th>
+                    <th>Ngày đặt</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for dp in datphong_moi %}
+                <tr>
+                    <td>{{ dp.ma_dat_phong }}</td>
+                    <td>{{ dp.ma_kh.ho_ten }}</td>
+                    <td>{{ dp.ngay_dat|date:"d/m/Y" }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="3" class="text-center">Chưa có đơn đặt phòng nào</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- FontAwesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<!-- Hiệu ứng CSS -->
+<style>
+.dashboard-card {
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    border-radius: 15px;
+}
+.dashboard-card:hover {
+    transform: translateY(-8px) scale(1.03);
+    box-shadow: 0px 8px 20px rgba(0,0,0,0.25);
+    cursor: pointer;
+}
+.dashboard-card i {
+    transition: transform 0.3s ease;
+}
+.dashboard-card:hover i {
+    transform: scale(1.2) rotate(-5deg);
+}
+.container {
+    animation: fadeIn 0.8s ease-in-out;
+}
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+.table tbody tr:hover {
+    background-color: #f1f7ff;
+    transition: background-color 0.3s ease;
+}
+</style>
+
+{% endblock %}

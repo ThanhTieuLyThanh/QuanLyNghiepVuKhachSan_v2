@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{% if form.instance.pk %}Sửa{% else %}Thêm{% endif %} Khách hàng</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: #f5f7fa;
+            font-family: "Segoe UI", Tahoma, sans-serif;
+            font-size: 0.9rem; /* giảm font toàn bộ */
+        }
+
+        .form-wrapper {
+            max-width: 500px; /* nhỏ hơn */
+            margin: 30px auto; /* giảm margin */
+            padding: 25px 20px; /* giảm padding */
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.08);
+        }
+
+        .form-wrapper h1 {
+            font-size: 1.5rem; /* giảm kích thước */
+            text-align: center;
+            margin-bottom: 20px; /* giảm khoảng cách */
+            color: #333;
+            font-weight: 600;
+        }
+
+        label.form-label {
+            font-weight: 500;
+            color: #555;
+            margin-bottom: 3px; /* giảm khoảng cách label-input */
+        }
+
+        input, select, textarea {
+            border-radius: 8px !important;
+            border: 1px solid #ced4da;
+            padding: 6px 10px; /* giảm padding */
+            font-size: 0.9rem; /* giảm font */
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: #86b7fe;
+            box-shadow: 0 0 0 0.15rem rgba(13,110,253,.25);
+        }
+
+        .btn-success, .btn-secondary {
+            border-radius: 8px;
+            padding: 6px 15px; /* giảm padding */
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .btn-success:hover {
+            background-color: #218838;
+        }
+
+        .text-danger.small {
+            margin-top: 2px; /* giảm khoảng cách thông báo lỗi */
+            display: block;
+            font-size: 0.8rem;
+        }
+
+        .mb-3 { margin-bottom: 8px !important; } /* giảm khoảng cách các input */
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="form-wrapper">
+        <h1>{% if form.instance.pk %}Sửa{% else %}Thêm{% endif %} Khách hàng</h1>
+
+        <form method="post">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label class="form-label">Họ tên</label>
+                {{ form.ho_ten }}
+                {% if form.ho_ten.errors %}
+                    <div class="text-danger small">{{ form.ho_ten.errors }}</div>
+                {% endif %}
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">CMND</label>
+                {{ form.cmnd }}
+                {% if form.cmnd.errors %}
+                    <div class="text-danger small">{{ form.cmnd.errors }}</div>
+                {% endif %}
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Số điện thoại</label>
+                {{ form.so_dien_thoai }}
+                {% if form.so_dien_thoai.errors %}
+                    <div class="text-danger small">{{ form.so_dien_thoai.errors }}</div>
+                {% endif %}
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Email</label>
+                {{ form.email }}
+                {% if form.email.errors %}
+                    <div class="text-danger small">{{ form.email.errors }}</div>
+                {% endif %}
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Địa chỉ</label>
+                {{ form.dia_chi }}
+                {% if form.dia_chi.errors %}
+                    <div class="text-danger small">{{ form.dia_chi.errors }}</div>
+                {% endif %}
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Quốc tịch</label>
+                {{ form.quoc_tich }}
+                {% if form.quoc_tich.errors %}
+                    <div class="text-danger small">{{ form.quoc_tich.errors }}</div>
+                {% endif %}
+            </div>
+
+            <div class="d-flex justify-content-between mt-3">
+                <button type="submit" class="btn btn-success">
+                    {% if form.instance.pk %}Cập nhật{% else %}Thêm{% endif %}
+                </button>
+                <a href="{% url 'danh_sach_khachhang' %}" class="btn btn-secondary">Hủy</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,138 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}QL Khách sạn{% endblock %}</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="{% static 'css/bootstrap.min.css' %}" rel="stylesheet">
+
+    <style>
+        body {
+            padding-top: 70px; /* chừa khoảng trống cho navbar fixed */
+        }
+        .navbar-brand img {
+            height: 30px;
+            margin-right: 8px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-pastel-blue fixed-top shadow">
+        <div class="container-fluid">
+            <!-- Logo bên trái -->
+            <a class="navbar-brand d-flex align-items-center" href="{% url 'home' %}">
+                <img src="{% static 'images/icTiuLee.jpg' %}" alt="Logo">
+                TiuLee hotel
+            </a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#navbarNav" aria-controls="navbarNav"
+                    aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <!-- Menu giữa -->
+            <div class="collapse navbar-collapse justify-content-center" id="navbarNav">
+                <ul class="navbar-nav mx-auto">
+                    {% if request.session.ten_dang_nhap %}
+                        <li class="nav-item"><a class="nav-link" href="{% url 'home' %}">Trang chủ</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{% url 'danh_sach_datphong' %}">Đặt phòng</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{% url 'danh_sach_khachhang' %}">Khách hàng</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{% url 'danh_sach_khach_luu_tru' %}">Khách lưu trú</a></li>
+
+                        <!-- Menu Nhân viên: chỉ cho Quản lý -->
+                        {% if request.session.vai_tro == "Quản lý" %}
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="nhanvienDropdown" role="button"
+                               data-bs-toggle="dropdown" aria-expanded="false">
+                                Nhân viên
+                            </a>
+                            <ul class="dropdown-menu" aria-labelledby="nhanvienDropdown">
+                                <li><a class="dropdown-item" href="{% url 'danh_sach_nhanvien' %}">Danh sách nhân viên</a></li>
+                                <li><a class="dropdown-item" href="{% url 'dang_ky' %}">Tạo tài khoản</a></li>
+                            </ul>
+                        </li>
+                        {% endif %}
+
+                        <!-- Menu Phòng: cả hai vai trò đều thấy -->
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="phongDropdown" role="button"
+                               data-bs-toggle="dropdown" aria-expanded="false">
+                                Phòng
+                            </a>
+                            <ul class="dropdown-menu" aria-labelledby="phongDropdown">
+                                <li><a class="dropdown-item" href="{% url 'danh_sach_phong' %}">Danh sách phòng</a></li>
+                                <li><a class="dropdown-item" href="{% url 'danh_sach_loai_phong' %}">Loại phòng</a></li>
+                                {% if request.session.vai_tro == "Quản lý" %}
+                                    <li><a class="dropdown-item" href="{% url 'danh_sach_gia_phong' %}">Giá phòng</a></li>
+                                {% endif %}
+                            </ul>
+                        </li>
+
+                        <!-- Thống kê: chỉ cho Quản lý -->
+                        {% if request.session.vai_tro == "Quản lý" %}
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="thongkeDropdown" role="button"
+                               data-bs-toggle="dropdown" aria-expanded="false">
+                                Thống kê
+                            </a>
+                            <ul class="dropdown-menu" aria-labelledby="thongkeDropdown">
+                                <li><a class="dropdown-item" href="{% url 'thong_ke_don_dat' %}">Đơn đặt phòng</a></li>
+                                <li><a class="dropdown-item" href="{% url 'thong_ke_doanh_thu' %}">Doanh thu theo tháng</a></li>
+<!--                                <li><a class="dropdown-item" href="{% url 'thong_ke_doanh_thu_loai' %}">Doanh thu theo loại phòng</a></li>-->
+                                <li><a class="dropdown-item" href="{% url 'thong_ke_khach_hang' %}">Khách hàng</a></li>
+                                <li><a class="dropdown-item" href="{% url 'thong_ke_nhan_vien' %}">Nhân viên</a></li>
+                            </ul>
+                        </li>
+                        {% endif %}
+                    {% endif %}
+                </ul>
+
+
+                <!-- User bên phải -->
+                <ul class="navbar-nav">
+                    {% if request.session.ten_dang_nhap %}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button"
+                           data-bs-toggle="dropdown" aria-expanded="false">
+                            {{ request.session.ten_dang_nhap }}
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+                            <li><a class="dropdown-item" href="{% url 'doi_mat_khau' %}">Đổi mật khẩu</a></li>
+                            <li><a class="dropdown-item" href="{% url 'dang_xuat' %}">Đăng xuất</a></li>
+                        </ul>
+                    </li>
+                    {% else %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'dang_nhap' %}">Đăng nhập</a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Nội dung -->
+    <div class="container mt-4">
+        {% block content %}{% endblock %}
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
+</body>
+<style>
+    .bg-pastel-blue {
+    background-color: #6fb1fc !important; /* xanh pastel */
+}
+
+/* Header bảng xanh biển pastel */
+.table-pastel-blue th {
+    background-color: #6fb1fc !important;
+    color: white !important;
+}
+</style>
+</html>

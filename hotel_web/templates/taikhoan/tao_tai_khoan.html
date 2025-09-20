@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% load static %}
+{% block content %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-gradient-primary text-white text-center">
+                    <h4 class="mb-0">Tạo tài khoản</h4>
+                </div>
+                <div class="card-body">
+                    <!-- Hiển thị message -->
+                    {% if messages %}
+                    <div class="mb-3">
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <form method="POST">
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Tên đăng nhập</label>
+                            <input type="text" name="ten_dang_nhap" class="form-control" placeholder="Nhập tên đăng nhập" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Mật khẩu</label>
+                            <div class="input-group">
+                                <input type="password" name="mat_khau" id="mat_khau" class="form-control" placeholder="Nhập mật khẩu" required>
+                                <button type="button" class="btn btn-outline-secondary" onclick="togglePassword()">
+                                    <i id="eyeIcon" class="fa-solid fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Nhân viên</label>
+                            <select name="ma_nv" class="form-select" required>
+                                <option value="">-- Chọn nhân viên --</option>
+                                {% for nv in nhanviens %}
+                                    <option value="{{ nv.manv }}">{{ nv.ho_ten }}</option>
+                                {% empty %}
+                                    <option disabled>Tất cả nhân viên đã có tài khoản</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Vai trò</label>
+                            <select name="vai_tro" class="form-select" required>
+                                <option value="">-- Chọn vai trò --</option>
+                                <option value="Quản lý">Quản lý</option>
+                                <option value="Lễ tân">Lễ tân</option>
+                            </select>
+                        </div>
+
+                        <button type="submit" class="btn btn-gradient-primary w-100 py-2">
+                            <i class="fas fa-user-plus me-2"></i> Tạo tài khoản
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Styles -->
+<style>
+.bg-gradient-primary {
+    background: linear-gradient(135deg,#4e73df,#224abe) !important;
+}
+.btn-gradient-primary {
+    background: linear-gradient(135deg,#4e73df,#224abe);
+    color: #fff;
+    border: none;
+}
+.btn-gradient-primary:hover {
+    opacity: 0.9;
+}
+input.form-control:focus, select.form-select:focus {
+    border-color: #224abe;
+    box-shadow: 0 0 0 0.2rem rgba(34,74,190,0.25);
+}
+</style>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+function togglePassword() {
+    const input = document.getElementById("mat_khau");
+    const icon = document.getElementById("eyeIcon");
+    if (input.type === "password") {
+        input.type = "text";
+        icon.classList.replace("fa-eye", "fa-eye-slash");
+    } else {
+        input.type = "password";
+        icon.classList.replace("fa-eye-slash", "fa-eye");
+    }
+}
+</script>
+{% endblock %}

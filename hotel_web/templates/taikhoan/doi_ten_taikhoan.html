@@ -1,0 +1,19 @@
+<form method="post" id="formDoiTenTaiKhoan">
+  {% csrf_token %}
+  <div class="mb-3">
+    <label class="form-label">Nhân viên</label>
+    <input type="text" class="form-control" value="{{ user.ma_nv.ho_ten }}" readonly>
+  </div>
+  <div class="mb-3">
+    <label for="ten_dang_nhap" class="form-label">Tên đăng nhập mới</label>
+    <input type="text" name="ten_dang_nhap" id="ten_dang_nhap"
+           class="form-control"
+           value="{{ ten_moi|default:user.ten_dang_nhap }}">
+    {% if error %}
+      <div class="text-danger small mt-1">{{ error }}</div>
+    {% endif %}
+  </div>
+  <button type="submit" class="btn btn-primary">
+    <i class="fa-solid fa-save"></i> Lưu thay đổi
+  </button>
+</form>

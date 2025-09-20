@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}Quản lý khách hàng{% endblock %}
+
+{% block content %}
+<link rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<div class="container mt-5">
+    <h2 class="mb-4 text-center text-primary">
+        <i class="fas fa-user-friends"></i> Danh sách khách hàng
+    </h2>
+
+    <!-- Thanh công cụ -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <a href="{% url 'them_khachhang' %}" class="btn btn-primary">
+            <i class="fas fa-plus-circle"></i> Thêm khách hàng
+        </a>
+        <form method="get" class="d-flex">
+            <input type="text" name="search" value="{{ search }}"
+                   class="form-control me-2"
+                   placeholder="Tìm theo tên, CMND, SĐT...">
+            <button type="submit" class="btn btn-success d-flex align-items-center">
+                <i class="fa-solid fa-magnifying-glass me-1"></i>
+                <span>Tìm</span>
+            </button>
+        </form>
+    </div>
+
+    <!-- Bảng danh sách -->
+    <div class="card shadow">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-primary text-center text-white">
+                        <tr>
+                            <th>Mã KH</th>
+                            <th>Họ tên</th>
+                            <th>CMND</th>
+                            <th>SĐT</th>
+                            <th>Email</th>
+                            <th>Địa chỉ</th>
+                            <th>Quốc tịch</th>
+                            <th>Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for kh in page_obj %}
+                        <tr>
+                            <td class="text-center">{{ kh.ma_kh }}</td>
+                            <td>{{ kh.ho_ten }}</td>
+                            <td class="text-center">{{ kh.cmnd }}</td>
+                            <td class="text-center">{{ kh.so_dien_thoai }}</td>
+                            <td>{{ kh.email }}</td>
+                            <td>{{ kh.dia_chi }}</td>
+                            <td class="text-center">{{ kh.quoc_tich }}</td>
+                            <td class="text-center">
+                                <a href="{% url 'sua_khachhang' kh.ma_kh %}" class="btn btn-sm btn-warning me-1">
+                                    <i class="fas fa-edit"></i> Sửa
+                                </a>
+                                <a href="#" class="btn btn-sm btn-danger delete-btn" data-id="{{ kh.ma_kh }}" data-name="{{ kh.ho_ten }}">
+                                    <i class="fas fa-trash-alt"></i> Xóa
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="8" class="text-center text-muted py-3">
+                                <i class="fas fa-info-circle"></i> Chưa có khách hàng nào
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                <!-- Phân trang -->
+                <nav aria-label="Page navigation" class="mt-3">
+                    <ul class="pagination justify-content-center">
+                        {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?search={{ search }}&page={{ page_obj.previous_page_number }}">Trước</a>
+                        </li>
+                        {% else %}
+                        <li class="page-item disabled"><span class="page-link">Trước</span></li>
+                        {% endif %}
+
+                        {% for num in page_obj.paginator.page_range %}
+                            {% if page_obj.number == num %}
+                                <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                            {% else %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?search={{ search }}&page={{ num }}">{{ num }}</a>
+                                </li>
+                            {% endif %}
+                        {% endfor %}
+
+                        {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?search={{ search }}&page={{ page_obj.next_page_number }}">Sau</a>
+                        </li>
+                        {% else %}
+                        <li class="page-item disabled"><span class="page-link">Sau</span></li>
+                        {% endif %}
+                    </ul>
+                </nav>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Xóa -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form id="deleteForm" method="post">
+        {% csrf_token %}
+        <div class="modal-header">
+          <h5 class="modal-title"><i class="fas fa-trash"></i> Xác nhận xóa</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          Bạn có chắc chắn muốn xóa khách hàng
+          <strong id="khName"></strong> không?
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+          <button type="submit" class="btn btn-danger">Xóa</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const deleteBtns = document.querySelectorAll(".delete-btn");
+    const deleteForm = document.getElementById("deleteForm");
+    const khName = document.getElementById("khName");
+
+    deleteBtns.forEach(btn => {
+        btn.addEventListener("click", function (e) {
+            e.preventDefault();
+            const khId = this.dataset.id;
+            const name = this.dataset.name;
+            khName.textContent = name;
+            deleteForm.action = `/khachhang/xoa/${khId}/`;
+            const modal = new bootstrap.Modal(document.getElementById('deleteModal'));
+            modal.show();
+        });
+    });
+});
+</script>
+
+<!-- Hiệu ứng CSS -->
+<style>
+.card { border-radius: 12px; overflow: hidden; }
+.table-hover tbody tr:hover {
+    background-color: #f6faff;
+    transition: background-color 0.2s ease;
+}
+input.form-control:focus {
+    border-color: #0d6efd;
+    box-shadow: 0 0 0 .2rem rgba(13,110,253,.25);
+}
+</style>
+{% endblock %}

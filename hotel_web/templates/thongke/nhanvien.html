@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}Thống kê nhân viên{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2 class="text-center mb-4 text-primary fw-bold">
+        <i class="fas fa-user-tie me-2"></i>Thống kê nhân viên
+    </h2>
+
+    <div class="card shadow-sm rounded-4 p-4">
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover align-middle mb-0">
+                <thead class="table-primary text-center">
+                    <tr>
+                        <th>Nhân viên</th>
+                        <th>Số đơn xử lý</th>
+                        <th>Tỷ lệ %</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for nv in nv_data %}
+                    <tr class="text-center">
+                        <td>{{ nv.ma_nv__ho_ten }}</td>
+                        <td>{{ nv.soluong }}</td>
+                        <td>{{ nv.tyle }}%</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="3" class="text-center text-muted py-3">
+                            Không có dữ liệu
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<style>
+.card {
+    background-color: #fff;
+    border: none;
+}
+h2 {
+    font-size: 1.8rem;
+}
+.table thead th {
+    white-space: nowrap;
+}
+.table tbody tr:hover {
+    background-color: #f1f7ff;
+}
+</style>
+{% endblock %}

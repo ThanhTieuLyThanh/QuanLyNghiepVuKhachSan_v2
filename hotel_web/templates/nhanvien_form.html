@@ -1,0 +1,76 @@
+{% load widget_tweaks %}
+<form method="post" id="formNhanVien">
+  {% csrf_token %}
+
+  <style>
+    #formNhanVien {
+        max-width: 450px;
+        margin: 0 auto;
+        font-size: 0.9rem;
+    }
+    #formNhanVien .mb-3 {
+        margin-bottom: 8px !important; /* gom các dòng */
+    }
+    #formNhanVien label {
+        margin-bottom: 2px;
+        font-weight: 500;
+    }
+    #formNhanVien input.form-control {
+        padding: 6px 10px;
+        font-size: 0.9rem;
+        border-radius: 6px;
+    }
+    #formNhanVien input[type=radio] {
+        margin-right: 4px;
+        margin-left: 0;
+    }
+    #formNhanVien .d-flex button {
+        padding: 5px 12px;
+        font-size: 0.9rem;
+        border-radius: 6px;
+    }
+  </style>
+
+  <div class="mb-3">
+    <label class="form-label">Họ tên</label>
+    {{ form.ho_ten|add_class:"form-control" }}
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Ngày sinh</label>
+    {{ form.ngay_sinh|add_class:"form-control" }}
+  </div>
+
+  <div class="mb-3">
+    <label>Giới tính</label><br>
+    {% for value, label in form.gioi_tinh.field.choices %}
+      <input type="radio" name="gioi_tinh" value="{{ value }}" {% if form.gioi_tinh.value == value %}checked{% endif %}>
+      {{ label }}
+    {% endfor %}
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">SĐT</label>
+    {{ form.so_dien_thoai|add_class:"form-control" }}
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">CMND</label>
+    {{ form.cmnd|add_class:"form-control" }}
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Email</label>
+    {{ form.email|add_class:"form-control" }}
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Địa chỉ</label>
+    {{ form.dia_chi|add_class:"form-control" }}
+  </div>
+
+  <div class="d-flex justify-content-end mt-2">
+    <button type="submit" class="btn btn-success me-2">Lưu</button>
+    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+  </div>
+</form>

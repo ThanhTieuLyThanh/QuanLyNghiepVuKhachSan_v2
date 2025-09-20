@@ -1,0 +1,88 @@
+<!--{% extends "base.html" %}-->
+<!--{% load static %}-->
+
+<!--{% block content %}-->
+<!--<div class="container mt-4">-->
+<!--  <h2>Đặt phòng</h2>-->
+
+<!--    {% if messages %}-->
+<!--    {% for message in messages %}-->
+<!--      {% if message.tags == "success" %}-->
+<!--        <div class="alert alert-success">-->
+<!--          {{ message }}-->
+<!--        </div>-->
+<!--      {% endif %}-->
+<!--    {% endfor %}-->
+<!--  {% endif %}-->
+
+
+<!--  <form method="post">-->
+<!--    {% csrf_token %}-->
+
+<!--    <div class="mb-3 d-flex align-items-center">-->
+<!--      <div class="flex-grow-1">-->
+<!--        {{ form.ma_kh.label_tag }} {{ form.ma_kh }}-->
+<!--      </div>-->
+<!--      <div class="ms-2">-->
+<!--        <a href="{% url 'them_khachhang' %}?next={% url 'tao_datphong' %}" class="btn btn-sm btn-primary mt-4">-->
+<!--          Khách hàng mới-->
+<!--        </a>-->
+<!--      </div>-->
+<!--    </div>-->
+
+<!--    <div class="mb-3">-->
+<!--      {{ form.ngay_den.label_tag }} {{ form.ngay_den }}-->
+<!--    </div>-->
+<!--    <div class="mb-3">-->
+<!--      {{ form.ngay_di.label_tag }} {{ form.ngay_di }}-->
+<!--    </div>-->
+<!--    <div class="mb-3">-->
+<!--      {{ form.loai_phong.label_tag }} {{ form.loai_phong }}-->
+<!--    </div>-->
+
+<!--    <div class="mb-3">-->
+<!--      <label for="id_phong">Phòng</label>-->
+<!--      <select name="phong" id="id_phong" class="form-select" disabled>-->
+<!--        <option value="">&#45;&#45; Chọn phòng &#45;&#45;</option>-->
+<!--      </select>-->
+<!--    </div>-->
+
+<!--    <button type="submit" class="btn btn-primary">Đặt phòng</button>-->
+<!--  </form>-->
+<!--</div>-->
+
+<!--<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>-->
+<!--<script>-->
+<!--$(document).ready(function() {-->
+<!--    function layDanhSachPhong() {-->
+<!--        let loai_id = $('#id_loai_phong').val();-->
+<!--        let ngay_den = $('#id_ngay_den').val();-->
+<!--        let ngay_di = $('#id_ngay_di').val();-->
+
+<!--        if (loai_id && ngay_den && ngay_di) {-->
+<!--            $.ajax({-->
+<!--                url: "{% url 'get_phong_theo_loai' %}",-->
+<!--                data: {-->
+<!--                    'loai_id': loai_id,-->
+<!--                    'ngay_den': ngay_den,-->
+<!--                    'ngay_di': ngay_di-->
+<!--                },-->
+<!--                success: function(data) {-->
+<!--                    let $select = $('#id_phong');-->
+<!--                    $select.empty();-->
+<!--                    $select.append('<option value="">&#45;&#45; Chọn phòng &#45;&#45;</option>');-->
+<!--                    data.forEach(function(p) {-->
+<!--                        $select.append('<option value="' + p.id + '">' + p.ten + '</option>');-->
+<!--                    });-->
+<!--                    $select.prop('disabled', false);-->
+<!--                }-->
+<!--            });-->
+<!--        } else {-->
+<!--            $('#id_phong').empty().append('<option value="">&#45;&#45; Chọn phòng &#45;&#45;</option>').prop('disabled', true);-->
+<!--        }-->
+<!--    }-->
+
+<!--    $('#id_loai_phong, #id_ngay_den, #id_ngay_di').change(layDanhSachPhong);-->
+<!--});-->
+<!--</script>-->
+<!--{% endblock %}-->

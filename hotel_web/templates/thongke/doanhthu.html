@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}Thống kê doanh thu{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2 class="text-center mb-4 text-primary fw-bold">
+        <i class="fas fa-chart-line me-2"></i>Thống kê doanh thu theo tháng
+    </h2>
+
+    <div class="card shadow-sm p-4 rounded-4">
+        <canvas id="chartDoanhThu" style="max-height: 400px;"></canvas>
+    </div>
+</div>
+
+<style>
+.card {
+    background-color: #fff;
+    border: none;
+}
+h2 {
+    font-size: 1.8rem;
+}
+canvas {
+    margin-top: 20px;
+}
+</style>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+const ctx = document.getElementById('chartDoanhThu').getContext('2d');
+new Chart(ctx, {
+    type: 'bar',
+    data: {
+        labels: {{ labels|safe }},
+        datasets: [{
+            label: 'Doanh thu (VNĐ)',
+            data: {{ data|safe }},
+            borderWidth: 1,
+            backgroundColor: 'rgba(78, 115, 223, 0.6)',
+            borderColor: 'rgba(78, 115, 223, 1)',
+            borderRadius: 6,
+            barPercentage: 0.6
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                labels: {
+                    font: {
+                        size: 14,
+                        weight: '500'
+                    }
+                }
+            },
+            tooltip: {
+                callbacks: {
+                    label: function(context) {
+                        let value = context.raw || 0;
+                        return value.toLocaleString('vi-VN') + ' đ';
+                    }
+                }
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: true,
+                ticks: {
+                    callback: function(value) {
+                        return value.toLocaleString('vi-VN') + ' đ';
+                    },
+                    font: {
+                        size: 13,
+                        weight: '500'
+                    }
+                },
+                grid: {
+                    color: '#e9ecef'
+                }
+            },
+            x: {
+                ticks: {
+                    font: {
+                        size: 13,
+                        weight: '500'
+                    }
+                },
+                grid: {
+                    display: false
+                }
+            }
+        }
+    }
+});
+</script>
+{% endblock %}

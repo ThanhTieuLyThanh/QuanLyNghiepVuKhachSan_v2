@@ -1,0 +1,48 @@
+<form method="post" id="formPhong">
+  {% csrf_token %}
+  <div class="mb-3">
+    <label class="form-label">Tên phòng</label>
+    {{ form.ten_phong }}
+  </div>
+  <div class="mb-3">
+    <label class="form-label">Loại phòng</label>
+    {{ form.ma_loai }}
+  </div>
+  <div class="mb-3">
+    <select id="editTinhTrang" name="tinh_trang" class="form-select">
+        <option value="Trống">Trống</option>
+        <option value="Đang sử dụng">Đang sử dụng</option>
+        <option value="Bảo trì">Bảo trì</option>
+        <option value="Hỏng">Hỏng</option>
+    </select>
+  </div>
+  <div class="mb-3">
+    <label class="form-label">Mô tả</label>
+    {{ form.mo_ta }}
+  </div>
+  <div class="d-flex justify-content-end">
+    <button type="submit" class="btn btn-success me-2">Lưu</button>
+    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+  </div>
+</form>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+  $(document).on("click", ".btn-edit", function () {
+    let phongId = $(this).data("id");
+
+    $.ajax({
+        url: `/phong/${phongId}/get/`,
+        type: "GET",
+        success: function (data) {
+            $("#editMaPhong").val(data.ma_phong);
+            $("#editTenPhong").val(data.ten_phong);
+
+            // set combobox trạng thái
+            $("#editTinhTrang").val(data.tinh_trang);
+
+            $("#editPhongModal").modal("show");
+        },
+    });
+});
+
+</script>

@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Đổi mật khẩu{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-gradient-primary text-white text-center">
+                    <h4 class="mb-0">Đổi mật khẩu</h4>
+                </div>
+                <div class="card-body">
+                    <!-- Messages -->
+                    {% if messages %}
+                        <div class="mb-3">
+                            {% for message in messages %}
+                                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                    {{ message }}
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <form method="post">
+                        {% csrf_token %}
+                        <!-- Mật khẩu cũ -->
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Mật khẩu cũ</label>
+                            <div class="input-group">
+                                <input type="password" id="matkhau_cu" class="form-control" name="matkhau_cu" placeholder="Nhập mật khẩu cũ" required>
+                                <button type="button" class="btn btn-outline-secondary" onclick="togglePassword('matkhau_cu','eyeCu')">
+                                    <i id="eyeCu" class="fa-solid fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Mật khẩu mới -->
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Mật khẩu mới</label>
+                            <div class="input-group">
+                                <input type="password" id="matkhau_moi" class="form-control" name="matkhau_moi" placeholder="Nhập mật khẩu mới" required>
+                                <button type="button" class="btn btn-outline-secondary" onclick="togglePassword('matkhau_moi','eyeMoi')">
+                                    <i id="eyeMoi" class="fa-solid fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Xác nhận mật khẩu -->
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Xác nhận mật khẩu mới</label>
+                            <div class="input-group">
+                                <input type="password" id="xacnhan_mk" class="form-control" name="xacnhan_mk" placeholder="Nhập lại mật khẩu mới" required>
+                                <button type="button" class="btn btn-outline-secondary" onclick="togglePassword('xacnhan_mk','eyeXacNhan')">
+                                    <i id="eyeXacNhan" class="fa-solid fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-gradient-primary w-100 py-2">
+                            <i class="fas fa-key me-2"></i> Đổi mật khẩu
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Styles -->
+<style>
+.bg-gradient-primary {
+    background: linear-gradient(135deg,#4e73df,#224abe) !important;
+}
+.btn-gradient-primary {
+    background: linear-gradient(135deg,#4e73df,#224abe);
+    color: #fff;
+    border: none;
+}
+.btn-gradient-primary:hover {
+    opacity: 0.9;
+}
+input.form-control:focus {
+    border-color: #224abe;
+    box-shadow: 0 0 0 0.2rem rgba(34,74,190,0.25);
+}
+.input-group .btn-outline-secondary {
+    border-left: 0;
+}
+</style>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+function togglePassword(inputId, iconId) {
+    const input = document.getElementById(inputId);
+    const icon = document.getElementById(iconId);
+    if (input.type === "password") {
+        input.type = "text";
+        icon.classList.replace("fa-eye", "fa-eye-slash");
+    } else {
+        input.type = "password";
+        icon.classList.replace("fa-eye-slash", "fa-eye");
+    }
+}
+</script>
+{% endblock %}

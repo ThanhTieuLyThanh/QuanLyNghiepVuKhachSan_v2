@@ -1,0 +1,432 @@
+{% extends "base.html" %}
+{% block title %}Quản lý Loại phòng{% endblock %}
+{% load humanize %}
+
+{% block content %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<div class="container mt-4">
+    <h2 class="mb-4 text-center text-primary">
+        <i class="fas fa-door-open"></i> Danh sách Loại phòng
+    </h2>
+
+    <button id="btnThemLoaiPhong" class="btn btn-primary mb-3 shadow-sm" data-url="{% url 'them_loai_phong_ajax' %}">
+        <i class="fas fa-plus-circle"></i> Thêm loại phòng
+    </button>
+
+    <div class="card shadow">
+        <div class="card-body p-0 ">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-primary">
+                    <tr class="text-center">
+                        <th>Mã loại</th>
+                        <th>Tên loại phòng</th>
+                        <th>Số người tối đa</th>
+                        <th>Phòng</th>
+                        <th>Giá</th>
+                        <th>Hành động</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for lp in loai_phongs %}
+                    <tr>
+                        <td>{{ lp.ma_loai }}</td>
+                        <td>{{ lp.ten_loai }}</td>
+                        <td class="text-center">{{ lp.so_nguoi_toi_da }}</td>
+                        <!-- Phòng -->
+                        <td class="text-center">
+                            <div class="d-flex justify-content-center gap-2">
+                                <button class="btn btn-primary btn-sm btn-themphong"
+                                        data-url="{% url 'them_phong_ajax' %}"
+                                        data-ma-loai="{{ lp.ma_loai }}">
+                                    Thêm <i class="fas fa-bed"></i>
+                                </button>
+                                <button class="btn btn-info btn-sm btn-square btn-collapse collapsed"
+                                        data-bs-toggle="collapse"
+                                        data-bs-target="#phong-{{ lp.ma_loai }}">
+                                    Xem <i class="fas fa-chevron-down"></i>
+                                </button>
+                            </div>
+                        </td>
+                        <!-- Giá -->
+                        <td class="text-center">
+                            <div class="d-flex justify-content-center gap-2">
+                                <button class="btn btn-success btn-sm btn-themgiaphong"
+                                        data-url="{% url 'them_gia_phong_ajax' %}?ma_loai={{ lp.ma_loai }}">
+                                    Thêm <i class="fas fa-money-bill-wave"></i>
+                                </button>
+                                <button class="btn btn-success btn-sm btn-square btn-collapse collapsed"
+                                        style="background-color:#7cd17c;border-color:#7cd17c"
+                                        data-bs-toggle="collapse"
+                                        data-bs-target="#giaphong-{{ lp.ma_loai }}">
+                                    Xem <i class="fas fa-chevron-down"></i>
+                                </button>
+                            </div>
+                        </td>
+                        <!-- Hành động -->
+                        <td class="text-center">
+                            <button class="btn btn-warning btn-sm btn-sualoaiphong"
+                                    data-url="{% url 'sua_loai_phong_ajax' lp.pk %}">
+                                <i class="fas fa-edit"></i> Sửa
+                            </button>
+                            <button class="btn btn-danger btn-sm btn-xoaloaiphong"
+                                    data-url="{% url 'xoa_loai_phong_ajax' lp.pk %}">
+                                <i class="fas fa-trash-alt"></i> Xóa
+                            </button>
+                        </td>
+                    </tr>
+
+                    <!-- Collapse danh sách phòng -->
+                    <tr class="collapse" id="phong-{{ lp.ma_loai }}">
+                        <td colspan="6">
+                            <table class="table table-sm table-bordered mb-0 table-con-phong">
+                                <thead>
+                                    <tr class="text-center">
+                                        <th>Mã phòng</th>
+                                        <th>Tên phòng</th>
+                                        <th>Tình trạng</th>
+                                        <th>Mô tả</th>
+                                        <th>Hành động</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for p in lp.phong_set.all %}
+                                    <tr>
+                                        <td>{{ p.ma_phong }}</td>
+                                        <td>{{ p.ten_phong }}</td>
+                                        <td>{{ p.tinh_trang }}</td>
+                                        <td>{{ p.mo_ta }}</td>
+                                        <td class="text-center">
+                                            <button class="btn btn-sm btn-warning btn-suaphong"
+                                                    data-url="{% url 'sua_phong_ajax' p.ma_phong %}">
+                                                <i class="fas fa-edit"></i> Sửa
+                                            </button>
+                                            <button class="btn btn-sm btn-danger btn-xoaphong"
+                                                    data-url="{% url 'xoa_phong_ajax' p.ma_phong %}">
+                                                <i class="fas fa-trash-alt"></i> Xóa
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    {% empty %}
+                                    <tr><td colspan="5" class="text-center text-muted">Chưa có phòng nào</td></tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </td>
+                    </tr>
+
+                    <!-- Collapse danh sách giá phòng -->
+                    <tr class="collapse" id="giaphong-{{ lp.ma_loai }}">
+                        <td colspan="6">
+                            <table class="table table-sm table-bordered mb-0 table-con-gia">
+                                <thead>
+                                    <tr class="text-center">
+                                        <th>Mã giá</th>
+                                        <th>Giá (VNĐ)</th>
+                                        <th>Từ ngày</th>
+                                        <th>Đến ngày</th>
+                                        <th>Hành động</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for gp in lp.giaphongtheomua_set.all %}
+                                    <tr>
+                                        <td>{{ gp.ma_gia }}</td>
+                                        <td class="text-end">{{ gp.gia|floatformat:0|intcomma }}</td>
+                                        <td>{{ gp.tu_ngay|date:"d/m/Y" }}</td>
+                                        <td>{{ gp.den_ngay|date:"d/m/Y" }}</td>
+                                        <td class="text-center">
+                                            <button class="btn btn-sm btn-warning btn-suaGiaPhong"
+                                                    data-url="{% url 'sua_gia_phong_ajax' gp.pk %}">
+                                                <i class="fas fa-edit"></i> Sửa
+                                            </button>
+                                            <button class="btn btn-sm btn-danger btn-xoaGiaPhong"
+                                                    data-url="{% url 'xoa_gia_phong_ajax' gp.pk %}">
+                                                <i class="fas fa-trash-alt"></i> Xóa
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    {% empty %}
+                                    <tr><td colspan="5" class="text-center text-muted">Chưa có giá phòng nào</td></tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<!-- Modal Thêm/Sửa loại phòng -->
+<div class="modal fade" id="modalLoaiPhong" tabindex="-1" aria-hidden="true">
+ <div class="modal-dialog modal-lg">
+   <div class="modal-content">
+     <div class="modal-header">
+       <h5 class="modal-title" id="modalLoaiPhongTitle"></h5>
+       <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+     </div>
+     <div class="modal-body" id="modalLoaiPhongBody"></div>
+   </div>
+ </div>
+</div>
+
+
+<!-- Modal Xóa loại phòng -->
+<div class="modal fade" id="modalXoaLoaiPhong" tabindex="-1" aria-hidden="true">
+ <div class="modal-dialog">
+   <div class="modal-content">
+     <div class="modal-header">
+       <h5 class="modal-title">Xóa loại phòng</h5>
+       <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+     </div>
+     <div class="modal-body" id="modalXoaLoaiPhongBody"></div>
+   </div>
+ </div>
+</div>
+<!-- Modal Thêm/Sửa phòng -->
+<div class="modal fade" id="modalPhong" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="modalPhongTitle"></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="modalPhongBody"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Xóa phòng -->
+<div class="modal fade" id="modalXoaPhong" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Xóa phòng</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="modalXoaPhongBody"></div>
+    </div>
+  </div>
+</div>
+<!-- Modal Thêm/Sửa giá phòng -->
+<div class="modal fade" id="modalGiaPhong" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="modalGiaPhongTitle"></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="modalGiaPhongBody"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Xóa giá phòng -->
+<div class="modal fade" id="modalXoaGiaPhong" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Xóa giá phòng</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="modalXoaGiaPhongBody"></div>
+    </div>
+  </div>
+</div>
+
+<style>
+.table-con-phong {
+    width: 75%;
+    margin: 0 auto;
+    background-color: #d1ecf1;
+}
+.table-con-phong th {background-color:#a1d6e2;}
+.table-con-phong td {background-color:#e0f7fa;}
+
+.table-con-gia {
+    width: 75%;
+    margin: 0 auto;
+    background-color:#d4edda;
+}
+.table-con-gia th {background-color:#a8d5a2;}
+.table-con-gia td {background-color:#dff0d8;}
+
+.btn-square {
+    width: 60px; height: 32px; border-radius:4px;
+    display:flex; align-items:center; justify-content:center;
+}
+.btn-collapse i {transition: transform 0.3s;}
+.btn-collapse:not(.collapsed) i {transform: rotate(180deg);}
+.card {
+    border-radius: 12px;          /* bo góc khung card */
+    overflow: hidden;             /* tránh table tràn che bo góc */
+}
+</style>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+$(function() {
+
+    // Hàm bind form submit cho modal
+    function bindForm(modalId, formSelector) {
+        let modalEl = document.getElementById(modalId);
+        let modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+
+        $(modalEl).off('submit', formSelector); // bỏ event cũ nếu có
+        $(modalEl).on('submit', formSelector, function(e) {
+            e.preventDefault();
+            let $form = $(this);
+            $.post($form.attr("action"), $form.serialize(), function(resp) {
+                if (resp.success) {
+                    modal.hide();
+                    location.reload();
+                } else {
+                    $(`#${modalId}Body`).html(resp.html_form);
+                    bindForm(modalId, formSelector); // bind lại form mới
+                }
+            });
+        });
+    }
+
+    // ------------------- LOẠI PHÒNG -------------------
+    $(document).on("click", "#btnThemLoaiPhong", function() {
+        let url = $(this).data("url");
+        $.get(url, function(resp) {
+            $("#modalLoaiPhongTitle").text("Thêm loại phòng");
+            $("#modalLoaiPhongBody").html(resp.html_form);
+            $("#formLoaiPhong").attr("action", url);
+
+            let modalEl = document.getElementById("modalLoaiPhong");
+            let modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+            modal.show();
+
+            bindForm("modalLoaiPhong", "#formLoaiPhong");
+        });
+    });
+
+    $(document).on("click", ".btn-sualoaiphong", function() {
+        let url = $(this).data("url");
+        $.get(url, function(resp) {
+            $("#modalLoaiPhongTitle").text("Sửa loại phòng");
+            $("#modalLoaiPhongBody").html(resp.html_form);
+            $("#formLoaiPhong").attr("action", url);
+
+            let modalEl = document.getElementById("modalLoaiPhong");
+            let modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+            modal.show();
+
+            bindForm("modalLoaiPhong", "#formLoaiPhong");
+        });
+    });
+
+    $(document).on("click", ".btn-xoaloaiphong", function() {
+        let url = $(this).data("url");
+        $.get(url, function(resp) {
+            $("#modalXoaLoaiPhongBody").html(resp.html_form);
+            $("#formXoaLoaiPhong").attr("action", url);
+
+            let modalEl = document.getElementById("modalXoaLoaiPhong");
+            let modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+            modal.show();
+
+            bindForm("modalXoaLoaiPhong", "#formXoaLoaiPhong");
+        });
+    });
+
+    // ------------------- PHÒNG -------------------
+    $(document).on("click", ".btn-themphong", function() {
+        let url = $(this).data("url");
+        let ma_loai = $(this).data("ma-loai");
+        $.get(url, {ma_loai: ma_loai}, function(resp) {
+            $("#modalPhongTitle").text("Thêm phòng");
+            $("#modalPhongBody").html(resp.html_form);
+            $("#formPhong").attr("action", url);
+
+            let modalEl = document.getElementById("modalPhong");
+            let modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+            modal.show();
+
+            bindForm("modalPhong", "#formPhong");
+        });
+    });
+
+    $(document).on("click", ".btn-suaphong", function() {
+        let url = $(this).data("url");
+        $.get(url, function(resp) {
+            $("#modalPhongTitle").text("Sửa phòng");
+            $("#modalPhongBody").html(resp.html_form);
+            $("#formPhong").attr("action", url);
+
+            let modalEl = document.getElementById("modalPhong");
+            let modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+            modal.show();
+
+            bindForm("modalPhong", "#formPhong");
+        });
+    });
+
+    $(document).on("click", ".btn-xoaphong", function() {
+        let url = $(this).data("url");
+        $.get(url, function(resp) {
+            $("#modalXoaPhongBody").html(resp.html_form);
+            $("#formXoaPhong").attr("action", url);
+
+            let modalEl = document.getElementById("modalXoaPhong");
+            let modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+            modal.show();
+
+            bindForm("modalXoaPhong", "#formXoaPhong");
+        });
+    });
+
+    // ------------------- GIÁ PHÒNG -------------------
+    $(document).on("click", ".btn-themgiaphong", function() {
+        let url = $(this).data("url");
+        $.get(url, function(resp) {
+            $("#modalGiaPhongTitle").text("Thêm giá phòng");
+            $("#modalGiaPhongBody").html(resp.html_form);
+            $("#formGiaPhong").attr("action", url);
+
+            let modalEl = document.getElementById("modalGiaPhong");
+            let modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+            modal.show();
+
+            bindForm("modalGiaPhong", "#formGiaPhong");
+        });
+    });
+
+    $(document).on("click", ".btn-suaGiaPhong", function() {
+        let url = $(this).data("url");
+        $.get(url, function(resp) {
+            $("#modalGiaPhongTitle").text("Sửa giá phòng");
+            $("#modalGiaPhongBody").html(resp.html_form);
+            $("#formGiaPhong").attr("action", url);
+
+            let modalEl = document.getElementById("modalGiaPhong");
+            let modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+            modal.show();
+
+            bindForm("modalGiaPhong", "#formGiaPhong");
+        });
+    });
+
+    $(document).on("click", ".btn-xoaGiaPhong", function() {
+        let url = $(this).data("url");
+        $.get(url, function(resp) {
+            $("#modalXoaGiaPhongBody").html(resp.html_form);
+            $("#formXoaGiaPhong").attr("action", url);
+
+            let modalEl = document.getElementById("modalXoaGiaPhong");
+            let modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+            modal.show();
+
+            bindForm("modalXoaGiaPhong", "#formXoaGiaPhong");
+        });
+    });
+
+});
+</script>
+
+{% endblock %}

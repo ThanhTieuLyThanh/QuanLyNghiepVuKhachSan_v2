@@ -1,0 +1,8 @@
+<form method="post" id="formXoaPhong">
+  {% csrf_token %}
+  <p>Bạn có chắc chắn muốn xóa phòng <strong>{{ phong.ten_phong }}</strong>?</p>
+  <div class="d-flex justify-content-end">
+    <button type="submit" class="btn btn-danger me-2">Xóa</button>
+    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+  </div>
+</form>

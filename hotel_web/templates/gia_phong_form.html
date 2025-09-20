@@ -1,0 +1,12 @@
+<h5 class="mb-3">
+    {{ form.instance.pk|yesno:"Sửa giá phòng,Thêm giá phòng" }}
+</h5>
+
+<form method="post" id="formGiaPhong">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <div class="d-flex justify-content-end mt-3">
+        <button type="submit" class="btn btn-success me-2">Lưu</button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+    </div>
+</form>

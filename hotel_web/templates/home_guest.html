@@ -1,0 +1,284 @@
+{% extends "base.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}Khách sạn TiuLee{% endblock %}
+
+{% block content %}
+<!-- Banner slideshow parallax -->
+<!-- Banner slideshow parallax -->
+<!-- Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<section class="hero">
+    <div class="hero-slide active" style="background-image: url('{% static "images/banner1.jpg" %}');"></div>
+    <div class="hero-slide" style="background-image: url('{% static "images/banner2.jpg" %}');"></div>
+    <div class="hero-slide" style="background-image: url('{% static "images/banner3.jpg" %}');"></div>
+    <div class="hero-slide" style="background-image: url('{% static "images/banner4.jpg" %}');"></div>
+    <div class="hero-slide" style="background-image: url('{% static "images/banner5.jpg" %}');"></div>
+    <div class="overlay"></div>
+    <div class="container text-white text-center hero-content">
+        <h1 class="animate">Chào mừng đến với Khách sạn TiuLee</h1>
+        <p class="animate">Trải nghiệm dịch vụ nghỉ dưỡng đẳng cấp</p>
+        <a href="#phong-noi-bat" class="btn btn-primary btn-lg mt-3 animate">Khám phá phòng</a>
+    </div>
+</section>
+
+<!-- Giới thiệu khách sạn -->
+<section class="container my-5 text-center">
+    <h2 class="mb-4 animate">Về chúng tôi</h2>
+    <p class="animate">
+        Khách sạn TiuLee mang đến trải nghiệm nghỉ dưỡng tuyệt vời với hệ thống phòng tiện nghi, dịch vụ chuyên nghiệp và không gian sang trọng.
+        Tận hưởng kỳ nghỉ lý tưởng với hồ bơi, spa, nhà hàng và nhiều tiện ích cao cấp.
+    </p>
+</section>
+
+<!-- Dịch vụ nổi bật -->
+<section class="container my-5">
+    <h2 class="text-center mb-4 animate">Dịch vụ nổi bật</h2>
+    <div class="row text-center">
+        <div class="col-md-4 mb-3">
+            <div class="card animate p-4 h-100">
+                <!-- Chèn hình ảnh dịch vụ ở đây -->
+                <img src="{% static 'images/spa.jpg' %}" class="card-img-top" alt="Spa & Massage">
+                <div class="card-body">
+                    <h5 class="card-title">Spa & Massage</h5>
+                    <p>Thư giãn với dịch vụ chăm sóc cơ thể cao cấp.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card animate p-4 h-100">
+                <img src="{% static 'images/hoBoi.jpg' %}" class="card-img-top" alt="Hồ bơi">
+                <div class="card-body">
+                    <h5 class="card-title">Hồ bơi vô cực</h5>
+                    <p>Tận hưởng không gian thoáng đãng với hồ bơi hiện đại.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card animate p-4 h-100">
+                <img src="{% static 'images/nhaHang.jpg' %}" class="card-img-top" alt="Nhà hàng">
+                <div class="card-body">
+                    <h5 class="card-title">Nhà hàng 5 sao</h5>
+                    <p>Ẩm thực phong phú với đầu bếp chuyên nghiệp.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<!-- Phòng nổi bật -->
+<section id="phong-noi-bat" class="container my-5">
+    <h2 class="section-title text-center mb-4 animate">Phòng nổi bật</h2>
+    <div class="row">
+        {% for phong in phong_data %}
+        <div class="col-md-4 mb-3">
+            <div class="card animate">
+                <img src="{{ phong.hinh }}" class="card-img-top" alt="{{ phong.ten }}">
+                <div class="card-body">
+                    <h5 class="card-title">{{ phong.ten }}</h5>
+                    <p class="card-text">Giá từ {{ phong.gia|intcomma }} VNĐ / đêm</p>
+                    <a href="#contact-btn" class="btn btn-primary">Liên hệ đặt phòng</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+
+
+    </div>
+</section>
+
+<!-- Floating contact buttons -->
+<div id="floating-contact">
+    <!-- Điện thoại -->
+    <a href="tel:+84898890511" title="Gọi ngay" class="contact-btn phone">
+        <i class="fas fa-phone"></i>
+    </a>
+    <!-- Zalo -->
+    <a href="https://zalo.me/0898890511" target="_blank" title="Chat Zalo" class="contact-btn zalo">
+        <img src="{% static 'images/zalo-icon.png' %}" alt="Zalo">
+    </a>
+    <!-- Facebook -->
+    <a href="https://www.facebook.com/profile.php?id=61580854931780" target="_blank" title="Chat Facebook" class="contact-btn fb">
+        <i class="fab fa-facebook-f"></i>
+    </a>
+</div>
+
+
+<!-- Footer -->
+<footer class="mt-5">
+    <div class="container text-center">
+        <h5>Khách sạn TiuLee</h5>
+        <p>Địa chỉ: 239 Đường Tôn Đức Thắng, Phường Tân Châu, An Giang</p>
+        <p>
+            <i class="fas fa-envelope"></i>
+            <a href="https://mail.google.com/mail/?view=cm&fs=1&to=tiulee.hotel@gmail.com&su=Đặt phòng khách sạn&body=Chào khách sạn TiuLee, tôi muốn đặt phòng ..."
+               target="_blank">
+               tiulee.hotel@gmail.com
+            </a>
+            <i class="fas fa-phone"></i>
+            <a href="tel:+84898890511">+84 898 890 511</a>
+        </p>
+
+
+        <p>© 2025 Khách sạn TiuLee. Bảo lưu mọi quyền.</p>
+    </div>
+</footer>
+
+<style>
+/* =================== Banner parallax =================== */
+.hero {
+    position: relative;
+    height: 80vh;
+    overflow: hidden;
+}
+.hero-slide {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background-size: cover;
+    background-position: center;
+    opacity: 0;
+    transition: opacity 1s ease-in-out;
+}
+.hero-slide.active {
+    opacity: 1;
+}
+.hero .overlay {
+    position: absolute;
+    top:0; left:0;
+    width: 100%; height: 100%;
+    background-color: rgba(0,0,0,0.4);
+}
+.hero .hero-content {
+    position: relative;
+    z-index: 2;
+    top: 50%;
+    transform: translateY(-50%);
+    transition: transform 0.3s ease-out;
+}
+
+/* =================== Floating contact button =================== */
+#floating-contact {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    z-index: 999;
+}
+.contact-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    color: white;
+    font-size: 28px;
+    text-decoration: none;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+.contact-btn:hover {
+    transform: translateY(-5px) scale(1.1);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.4);
+}
+/* Màu từng nút */
+.contact-btn.phone { background-color: #007bff; }  /* xanh dương */
+.contact-btn.zalo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.contact-btn.fb    { background-color: #1877f2; }  /* màu Facebook */
+
+/* =================== Footer =================== */
+footer {
+    background-color: #343a40;
+    color: white;
+    padding: 40px 0;
+}
+footer a {
+    color: #ffc107;
+}
+footer a:hover {
+    color: #fff;
+    text-decoration: none;
+}
+
+/* =================== Card hover effect =================== */
+.card {
+    transition: transform 0.3s, box-shadow 0.3s, opacity 0.5s;
+    opacity: 0; /* start hidden for scroll animation */
+}
+.card:hover {
+    transform: translateY(-10px) scale(1.05);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+}
+
+/* =================== Scroll animations =================== */
+
+.card.animate {
+    opacity: 0;
+    transform: translateY(50px);
+    transition: all 0.8s ease-out;
+}
+
+.card.animate.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+.card-img-top {
+    aspect-ratio: 16 / 9;  /* ảnh ngang */
+    object-fit: cover;
+}
+
+</style>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+// =================== Banner slideshow JS ===================
+let slides = document.querySelectorAll('.hero-slide');
+let current = 0;
+
+function showSlide(index) {
+    slides.forEach((slide, i) => {
+        slide.classList.remove('active');
+        if (i === index) slide.classList.add('active');
+    });
+}
+
+// tự động chuyển slide
+setInterval(() => {
+    current = (current + 1) % slides.length;
+    showSlide(current);
+}, 5000);
+
+// =================== Scroll animation ===================
+function scrollAnimate() {
+    let elements = document.querySelectorAll('.animate');
+    let triggerBottom = window.innerHeight * 0.9;
+
+    elements.forEach(el => {
+        let boxTop = el.getBoundingClientRect().top;
+        if (boxTop < triggerBottom) {
+            el.classList.add('show');
+        }
+    });
+}
+
+window.addEventListener('scroll', scrollAnimate);
+window.addEventListener('load', scrollAnimate);
+
+// =================== Parallax banner ===================
+window.addEventListener('scroll', () => {
+    const heroContent = document.querySelector('.hero-content');
+    const scrollPos = window.scrollY;
+    heroContent.style.transform = `translateY(calc(-50% + ${scrollPos * 0.3}px))`;
+});
+</script>
+{% endblock %}
+
+

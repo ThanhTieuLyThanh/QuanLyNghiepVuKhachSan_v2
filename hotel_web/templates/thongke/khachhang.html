@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}Thống kê khách hàng{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2 class="text-center mb-4 text-primary fw-bold">
+        <i class="fas fa-users me-2"></i>Thống kê khách hàng
+    </h2>
+
+    <div class="card shadow-sm rounded-4 p-4 mb-4">
+        <p class="mb-0 fs-5">Tổng số khách hàng: <strong>{{ tong_kh }}</strong></p>
+    </div>
+
+    <div class="card shadow-sm rounded-4 p-4">
+        <h4 class="mb-3 fw-semibold">Top 5 khách hàng nhiều đơn nhất</h4>
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover align-middle mb-0">
+                <thead class="table-primary text-center">
+                    <tr>
+                        <th>Khách hàng</th>
+                        <th>Số đơn</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for kh in top5_kh %}
+                        <tr class="text-center">
+                            <td>{{ kh.ma_kh__ho_ten }}</td>
+                            <td>{{ kh.soluong }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="2" class="text-center text-muted py-3">
+                                Không có dữ liệu
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<style>
+.card {
+    background-color: #fff;
+    border: none;
+}
+h2 {
+    font-size: 1.8rem;
+}
+h4 {
+    font-size: 1.2rem;
+}
+.table thead th {
+    white-space: nowrap;
+}
+.table tbody tr:hover {
+    background-color: #f1f7ff;
+}
+</style>
+{% endblock %}

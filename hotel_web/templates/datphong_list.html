@@ -1,0 +1,435 @@
+{% extends "base.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}Quản lý Đặt phòng{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<div class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold text-primary">
+            <i class="fa-solid fa-calendar-check me-2"></i>Quản lý Đặt phòng
+        </h2>
+        <button type="button" class="btn btn-gradient-primary shadow-sm px-4"
+                data-bs-toggle="modal" data-bs-target="#modalDatPhong">
+            <i class="fas fa-plus-circle me-1"></i> Tạo đặt phòng
+        </button>
+    </div>
+
+    <!-- Form tìm kiếm + lọc -->
+    <form method="get" class="d-flex mb-3" id="filterForm">
+        <!-- Ô Tìm kiếm -->
+        <input type="text" name="search" value="{{ search }}"
+               class="form-control me-2" placeholder="Nhập tên, SĐT, phòng..."
+               onkeydown="if(event.key==='Enter'){this.form.submit();}">
+
+        <!-- Lọc trạng thái -->
+        <select name="trang_thai" class="form-select me-2" onchange="this.form.submit()">
+            <option value="">-- Tất cả trạng thái --</option>
+            <option value="Đặt trước" {% if trang_thai == "Đặt trước" %}selected{% endif %}>Đặt trước</option>
+            <option value="Đã nhận phòng" {% if trang_thai == "Đã nhận phòng" %}selected{% endif %}>Đã nhận phòng</option>
+            <option value="Đã trả phòng" {% if trang_thai == "Đã trả phòng" %}selected{% endif %}>Đã trả phòng</option>
+            <option value="Đã hủy" {% if trang_thai == "Đã hủy" %}selected{% endif %}>Đã hủy</option>
+        </select>
+
+        <!-- Sắp xếp -->
+        <select name="order" class="form-select" onchange="this.form.submit()">
+            <option value="ngay_den" {% if request.GET.order == "ngay_den" %}selected{% endif %}>Ngày đến</option>
+            <option value="ngay_di" {% if request.GET.order == "ngay_di" %}selected{% endif %}>Ngày đi</option>
+        </select>
+    </form>
+
+    <!-- Bảng danh sách -->
+    <div class="table-responsive shadow rounded-3">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-primary text-center">
+                <tr>
+                    <th>Mã</th>
+                    <th>Khách hàng</th>
+                    <th>Nhân viên</th>
+                    <th>Ngày đến</th>
+                    <th>Ngày đi</th>
+                    <th>Trạng thái</th>
+                    <th>Phòng</th>
+                    <th>Số ngày</th>
+                    <th>Tiền phòng</th>
+                    <th>Dịch vụ</th>
+                    <th>Phạt</th>
+                    <th class="text-danger">Tổng</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in danh_sach %}
+                <tr class="{{ item.row_class }}">
+                    <td class="fw-bold text-center">{{ item.dp.ma_dat_phong }}</td>
+                    <td>
+                        {{ item.khach_hang }}<br>
+                        {% if item.sdt_kh %}
+                        <small class="text-muted">{{ item.sdt_kh }}</small>
+                        {% endif %}
+                    </td>
+                    <td>{{ item.nhan_vien }}</td>
+                    <td>{{ item.dp.ngay_den|date:"d/m/Y" }}</td>
+                    <td>{{ item.dp.ngay_di|date:"d/m/Y" }}</td>
+                    <td class="fw-semibold text-center">{{ item.dp.trang_thai }}</td>
+                    <td>
+                        {% for phong in item.phongs %}
+                            <span class="badge bg-secondary mb-1">{{ phong }}</span><br>
+                        {% empty %}
+                            <span class="text-muted">(Chưa có)</span>
+                        {% endfor %}
+                    </td>
+                    <td class="text-center">{{ item.so_ngay }}</td>
+                    <td class="text-end">{{ item.tien_phong|floatformat:0|intcomma }}</td>
+                    <td class="text-end">{{ item.tien_dv|floatformat:0|intcomma }}</td>
+                    <td class="text-end">{{ item.tien_phat|floatformat:0|intcomma }}</td>
+                    <td class="text-end text-danger fw-bold">
+                        {{ item.tong_tien|floatformat:0|intcomma }}
+                    </td>
+                    <td class="text-center">
+                        {% if item.dp.trang_thai == "Đặt trước" %}
+                            <button class="btn btn-success btn-sm btn-nhanphong"
+                                    data-url="{% url 'nhan_phong_ajax' item.dp.ma_dat_phong %}">
+                                Nhận
+                            </button>
+                            <button class="btn btn-danger btn-sm btn-huyphong"
+                                    data-url="{% url 'huy_datphong_ajax' item.dp.ma_dat_phong %}">
+                                Hủy
+                            </button>
+                        {% elif item.dp.trang_thai == "Đã nhận phòng" %}
+                            <button class="btn btn-primary btn-sm btn-traphong"
+                                    data-url="{% url 'tra_phong' item.dp.ma_dat_phong %}">
+                                Trả
+                            </button>
+                        {% elif item.dp.trang_thai == "Đã trả phòng" %}
+                            <button class="btn btn-info btn-sm"
+                                    onclick="window.open('{% url 'xuat_hoa_don' item.dp.ma_dat_phong %}', '_blank')">
+                                <i class="fa fa-print"></i>
+                            </button>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="13" class="text-center text-muted py-4">Chưa có đặt phòng nào</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% if page_obj.has_other_pages %}
+        <nav aria-label="Page navigation" class="mt-3">
+          <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+              <li class="page-item">
+                <a class="page-link" href="?search={{ search }}&trang_thai={{ trang_thai }}&order={{ order }}&page={{ page_obj.previous_page_number }}">&laquo;</a>
+              </li>
+            {% else %}
+              <li class="page-item disabled"><span class="page-link">&laquo;</span></li>
+            {% endif %}
+
+            {% for num in page_obj.paginator.page_range %}
+              {% if page_obj.number == num %}
+                <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+              {% else %}
+                <li class="page-item"><a class="page-link" href="?search={{ search }}&trang_thai={{ trang_thai }}&order={{ order }}&page={{ num }}">{{ num }}</a></li>
+              {% endif %}
+            {% endfor %}
+
+            {% if page_obj.has_next %}
+              <li class="page-item">
+                <a class="page-link" href="?search={{ search }}&trang_thai={{ trang_thai }}&order={{ order }}&page={{ page_obj.next_page_number }}">&raquo;</a>
+              </li>
+            {% else %}
+              <li class="page-item disabled"><span class="page-link">&raquo;</span></li>
+            {% endif %}
+          </ul>
+        </nav>
+        {% endif %}
+
+    </div>
+</div>
+
+<!-- Modal Tạo đặt phòng -->
+<div class="modal fade" id="modalDatPhong" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Tạo đặt phòng</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="modalDatPhongBody">
+        <div class="text-center py-4">
+          <div class="spinner-border"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Nhận phòng -->
+<div class="modal fade" id="modalNhanPhong" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Nhận phòng</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="modalNhanPhongBody">
+        <div class="text-center py-4">
+          <div class="spinner-border"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Hủy phòng -->
+<div class="modal fade" id="modalHuyPhong" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Xác nhận hủy đặt phòng</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="modalHuyPhongBody">
+        <div class="text-center py-4">
+          <div class="spinner-border"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Trả phòng -->
+<div class="modal fade" id="modalTraPhong" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-xl">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Trả phòng & Thanh toán</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="modalTraPhongBody">
+        <div class="text-center py-4">
+          <div class="spinner-border"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- CSS cho màu trạng thái -->
+<style>
+.btn-gradient-primary {
+    background: linear-gradient(135deg,#4e73df,#224abe);
+    color:#fff;border:none;
+}
+.btn-gradient-primary:hover { opacity:0.9; }
+.table-hover tbody tr:hover { background-color:#f1f7ff; }
+.table thead th { white-space: nowrap; }
+tr.row-overdue td { background-color: #f8d7da !important; }
+tr.row-active td { background-color: #d1e7dd !important; }
+tr.row-reserved td { background-color: #fff3cd !important; }
+tr.row-cancelled td { background-color: #e2e3e5 !important; }
+</style>
+
+
+<!-- jQuery + Ajax -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+$(document).ready(function() {
+    // Load form Tạo đặt phòng
+    $('#modalDatPhong').on('show.bs.modal', function() {
+        $("#modalDatPhongBody").load("{% url 'tao_datphong_ajax' %}");
+    });
+
+    // Submit form Tạo đặt phòng
+    $(document).on("submit", "#formDatPhong", function(e) {
+        e.preventDefault();
+        let $form = $(this);
+        $.ajax({
+            url: $form.attr("action"),
+            method: "POST",
+            data: $form.serialize(),
+            dataType: "json",
+            success: function(resp) {
+                if (resp.success) location.reload();
+                else $("#modalDatPhongBody").html(resp.html_form);
+            }
+        });
+    });
+
+    // Khi bấm Nhận phòng → load form vào modal
+    $(document).on("click", ".btn-nhanphong", function() {
+        let url = $(this).data("url");
+        $.get(url, function(resp) {
+            $("#modalNhanPhongBody").html(resp.html_form);
+            $("#modalNhanPhong").modal("show");
+        });
+    });
+
+    // Submit form Nhận phòng
+    $(document).on("submit", "#formNhanPhong", function(e) {
+        e.preventDefault();
+        let $form = $(this);
+        $.ajax({
+            url: $form.attr("action"),
+            method: "POST",
+            data: $form.serialize(),
+            dataType: "json",
+            success: function(resp) {
+                if (resp.success) {
+                    $("#modalNhanPhong").modal("hide");
+                    location.reload();
+                } else {
+                    $("#modalNhanPhongBody").html(resp.html_form);
+                }
+            }
+        });
+    });
+});
+
+// Khi bấm Hủy phòng → load form confirm vào modal
+$(document).on("click", ".btn-huyphong", function() {
+    let url = $(this).data("url");
+    $.get(url, function(resp) {
+        $("#modalHuyPhongBody").html(resp.html_form);
+        $("#modalHuyPhong").modal("show");
+    });
+});
+
+// Submit form Hủy phòng
+$(document).on("submit", "#formHuyPhong", function(e) {
+    e.preventDefault();
+    let $form = $(this);
+    $.ajax({
+        url: $form.attr("action"),
+        method: "POST",
+        data: $form.serialize(),
+        dataType: "json",
+        success: function(resp) {
+            if (resp.success) {
+                $("#modalHuyPhong").modal("hide");
+                location.reload();
+            } else {
+                $("#modalHuyPhongBody").html(resp.html_form);
+            }
+        }
+    });
+});
+
+// Khi bấm Trả phòng → load form vào modal
+$(document).on("click", ".btn-traphong", function() {
+    let url = $(this).data("url");
+    $.get(url, function(resp) {
+        $("#modalTraPhongBody").html(resp.html_form);
+        $("#modalTraPhong").modal("show");
+    });
+});
+
+// Submit form Trả phòng
+// $(document).on("submit", "#formTraPhong", function(e) {
+//     e.preventDefault();
+//     let $form = $(this);
+//     $.ajax({
+//         url: $form.attr("action"),
+//         method: "POST",
+//         data: $form.serialize(),
+//         dataType: "json",
+//         success: function(resp) {
+//             if (resp.success) {
+//                 $("#modalTraPhong").modal("hide");
+//                 location.reload();
+//             } else {
+//                 $("#modalTraPhongBody").html(resp.html_form);
+//             }
+//         }
+//     });
+// });
+// Submit form Trả phòng
+$(document).on("submit", "#formTraPhong", function(e) {
+    e.preventDefault();
+    let $form = $(this);
+
+    $.ajax({
+        url: $form.attr("action"),
+        method: "POST",
+        data: $form.serialize(),
+        dataType: "json",
+        success: function(resp) {
+            if (resp.success) {
+                // Nếu có link MoMo, mở trong tab mới, không reload
+                if (resp.momo_url) {
+                    window.open(resp.momo_url, "_blank");
+                    alert("Chuyển sang MoMo để thanh toán. Khi hoàn tất, quay lại quản lý đặt phòng.");
+                    $("#modalTraPhong").modal("hide");
+                } else {
+                    // Các hình thức khác → ẩn modal và reload
+                    $("#modalTraPhong").modal("hide");
+                    location.reload();
+                }
+            } else {
+                // Trả về form có lỗi
+                $("#modalTraPhongBody").html(resp.html_form);
+            }
+        },
+        error: function(xhr, status, error) {
+            alert("Có lỗi xảy ra. Vui lòng thử lại.");
+            console.error(error);
+        }
+    });
+});
+
+
+// Cập nhật tổng tiền khi thay đổi số lượng dịch vụ
+$(document).on("input", ".qty-input", function() {
+    let tienDV = 0;
+    $("#dich-vu-table tbody tr").each(function () {
+        let donGia = parseFloat($(this).find(".don-gia").data("value"));
+        let qty = parseInt($(this).find(".qty-input").val()) || 0;
+        let thanhTien = donGia * qty;
+        $(this).find(".thanh-tien").text(thanhTien.toLocaleString());
+        tienDV += thanhTien;
+    });
+
+    let tienPhong = parseFloat($("#tien-phong").text().replace(/,/g, "")) || 0;
+    let tienPhat  = parseFloat($("#tien-phat").text().replace(/,/g, "")) || 0;
+    $("#tien-dich-vu").text(tienDV.toLocaleString());
+    $("#tong-tien").text((tienPhong + tienDV + tienPhat).toLocaleString());
+});
+
+// Cập nhật tiền phạt khi thay đổi ngày trả
+$(document).on("change", "#ngay_tra", function() {
+    const ngayTra = $(this).val();
+    if (!ngayTra) return;
+    const tinhPhatUrl = $(this).data("url"); // gán data-url trong input nếu cần
+    fetch(`${tinhPhatUrl}?ngay_tra=${ngayTra}`)
+        .then(res => res.json())
+        .then(data => {
+            if (data.tien_phat !== undefined) {
+                $("#tien-phong").text(data.tien_phong);
+                $("#tien-phat").text(data.tien_phat);
+                $("#tong-tien").text(data.tong_tien);
+            }
+        });
+});
+$(document).on("change", "#payment_method", function() {
+    const method = $(this).val();
+    const $instructions = $("#payment-instructions");
+    $instructions.removeClass("d-none");
+
+    if (method === "cash") {
+        $instructions.html("Khách thanh toán trực tiếp bằng tiền mặt cho lễ tân.");
+    } else if (method === "bank") {
+        $instructions.html("Vui lòng chuyển khoản đến số tài khoản:<br><b>123456789 - Vietcombank - CN HN</b>.");
+    } else if (method === "card") {
+        $instructions.html("Quẹt thẻ tại quầy lễ tân để hoàn tất giao dịch.");
+    } else if (method === "momo") {
+        $instructions.html("Quét mã QR MoMo để thanh toán.<br><img src='/static/images/momo_qr.png' width='180'>");
+    } else {
+        $instructions.addClass("d-none");
+    }
+});
+
+</script>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2 class="text-center">Kết quả thanh toán MoMo</h2>
+
+    {% if result_code == "0" %}
+        <div class="alert alert-success text-center">
+            <h4>Thanh toán thành công!</h4>
+            <p>Đơn đặt phòng: {{ extra_data }}</p>
+            <p>Mã giao dịch MoMo: {{ order_id }}</p>
+        </div>
+    {% else %}
+        <div class="alert alert-danger text-center">
+            <h4>Thanh toán thất bại</h4>
+            <p>{{ message }}</p>
+        </div>
+    {% endif %}
+
+    <div class="text-center mt-3">
+        <a href="{% url 'danh_sach_datphong' %}" class="btn btn-primary">Quay về danh sách đặt phòng</a>
+    </div>
+</div>
+{% endblock %}
